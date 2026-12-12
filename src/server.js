@@ -371,7 +371,7 @@ const BAZAAR_SCHEMAS = {
   '/v1/macro/snapshot/all': {
     info: {
       input: { type: 'http', method: 'GET', queryParams: {} },
-      output: { type: 'json', example: { timestamp: '2026-03-11T01:00:00Z', indicators: { GDP: { value: 22000.5 } } } }
+      output: { type: 'json', example: { data: { snapshot_date: '2026-03-10', source: 'FRED', indicators: { gdp: { value: 22000.5, date: '2025-10-01', unit: 'Billions of Dollars' } }, deterministic: true } } }
     },
     schema: {
       $schema: 'https://json-schema.org/draft/2020-12/schema',
@@ -1120,7 +1120,7 @@ const ENDPOINT_DESCRIPTIONS = {
   '/v1/composite/economic-dashboard': 'Economic overview: GDP, CPI, and Unemployment in one call',
   '/v1/composite/inflation-tracker': 'Inflation metrics: CPI, PCE, and Core CPI',
   '/v1/composite/labor-market': 'Labor market health: Unemployment, Jobless Claims, Nonfarm Payrolls',
-  '/v1/macro/snapshot/all': 'Complete macro snapshot: GDP, CPI, UNRATE, yields, VIX',
+  '/v1/macro/snapshot/all': 'Complete macro snapshot: GDP, CPI, UNRATE, fed funds, yields, dollar index',
   '/v1/treasury/yield-curve/historical': 'Historical yield curve data (max 90-day range)',
   '/v1/treasury/auction-results/recent': 'Recent Treasury auction results',
   '/v1/treasury/tips-rates/current': 'Current TIPS rates (5, 7, 10, 20, 30-year)'
@@ -2333,7 +2333,7 @@ app.get('/v1/treasury/yield-curve/daily-snapshot', require402Payment('/v1/treasu
     // New format with provenance (v1.0 default)
     const provenance = buildTreasuryProvenance(treasuryData, fetchedAt);
 
-    res.setHeader('X-Mercury-Price', '$0.10');
+    res.setHeader('X-Mercury-Price', `$${getPrice('/v1/treasury/yield-curve/daily-snapshot').toFixed(2)}`);
     res.json({
       data: {
         record_date: treasuryData.record_date,
@@ -2579,9 +2579,7 @@ app.get('/v1/macro/snapshot/all', require402Payment('/v1/macro/snapshot/all', ge
       { id: 'DGS10', key: 'yield_10y', label: '10-Year Treasury Yield', unit: 'Percent' },
       { id: 'DGS2', key: 'yield_2y', label: '2-Year Treasury Yield', unit: 'Percent' },
       { id: 'T10Y2Y', key: 'yield_spread_10y2y', label: '10Y-2Y Spread', unit: 'Percent' },
-      { id: 'VIXCLS', key: 'vix', label: 'VIX', unit: 'Index' },
-      { id: 'DTWEXBGS', key: 'dollar_index', label: 'Dollar Index', unit: 'Index' },
-      { id: 'UMCSENT', key: 'consumer_sentiment', label: 'Consumer Sentiment', unit: 'Index 1966:Q1=100' }
+      { id: 'DTWEXBGS', key: 'dollar_index', label: 'Dollar Index', unit: 'Index' }
     ];
 
     // Generate cache key
@@ -2641,6 +2639,8 @@ app.get('/v1/macro/snapshot/all', require402Payment('/v1/macro/snapshot/all', ge
     };
 
     const provenance = generateProvenance(responseData, 'macro-snapshot', {});
+    // 'macro-snapshot' is not a FRED series, so the per-series URL would 404
+    provenance.source_url = 'https://fred.stlouisfed.org';
     
     const response = {
       data: responseData,
@@ -3214,7 +3214,7 @@ AgentCash handles x402 payment automatically. Payments settle on success only (n
 - FEDFUNDS — Federal Funds Effective Rate
 - DGS2 — 2-Year Treasury Constant Maturity Rate
 
-**Named endpoints:** CPI, PCE, unemployment-rate, nonfarm-payrolls, fed-funds-rate, housing-starts, m2-money-stock, consumer-confidence, retail-sales, trade-balance, vix, and 41 more. See /v1/fred/{series_id} in API discovery.
+**Named endpoints:** CPI, PCE, unemployment-rate, nonfarm-payrolls, fed-funds-rate, housing-starts, m2-money-stock, retail-sales, trade-balance, and 33 more. See /v1/fred/{series_id} in API discovery.
 
 **Example:** \`mcp__agentcash__fetch("https://api.mercury402.com/v1/fred/UNRATE", method="GET")\`
 **Response:** JSON with series data, observations, and cryptographic signature
@@ -3243,7 +3243,7 @@ AgentCash handles x402 payment automatically. Payments settle on success only (n
 
 ### GET /v1/macro/snapshot/all
 **Price:** $0.05
-**Description:** Complete macro snapshot (GDP, CPI, UNRATE, yields, VIX)
+**Description:** Complete macro snapshot (GDP, CPI, UNRATE, fed funds, yields, dollar index)
 **Example:** \`mcp__agentcash__fetch("https://api.mercury402.com/v1/macro/snapshot/all", method="GET")\`
 **Response:** Multi-series bundle with provenance
 
@@ -3298,7 +3298,7 @@ Payments settle on success (2xx) only. Failed requests don't cost anything.
 
 | Endpoint | Price |
 |----------|-------|
-| FRED series (52 named + {series_id}) | $0.05 |
+| FRED series (42 named + {series_id}) | $0.05 |
 | Forex cross-rates (EUR/USD, GBP/USD, USD/JPY, USD/CNY) | $0.05 |
 | Yield curve spreads (10Y-2Y, 10Y-3M, 5Y-2Y, etc.) | $0.05 |
 | Breakeven inflation (2Y, 5Y, 10Y, 5Y5Y) | $0.05 |
@@ -3677,7 +3677,7 @@ const JSON_MANIFEST = {
       path: '/v1/macro/snapshot/all',
       method: 'GET',
       price: getPrice('/v1/macro/snapshot/all'),
-      description: 'Complete macro snapshot: GDP, UNRATE, CPI, FEDFUNDS, yields, VIX, dollar index, sentiment',
+      description: 'Complete macro snapshot: GDP, UNRATE, CPI, FEDFUNDS, yields, dollar index',
       available: true
     },
     treasuryHistorical: {

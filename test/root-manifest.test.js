@@ -2,7 +2,7 @@
 //
 // History: express.static used to answer every GET / with public/index.html, so
 // agents asking for JSON never got the manifest. The manifest also listed only 9
-// of the 78 priced endpoints by hand. This file boots the real server in a
+// of the 68 priced endpoints by hand. This file boots the real server in a
 // sandboxed child process (see fixtures/server-sandbox.js) and checks that the
 // served documents (GET /, /meta.json, /llms.txt, /openapi.json) agree with
 // src/pricing.js — the payment source of truth behind /.well-known/x402.

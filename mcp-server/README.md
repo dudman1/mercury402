@@ -16,7 +16,7 @@ descriptor; the client pays USDC on Base and gets JSON back.
 
 | Tool | What it does | Network | Spends money |
 |---|---|---|---|
-| `list_endpoints` | Lists all 78 endpoints: path, method, category, description, price (USD), parameters. Optional `category` and `search` filters. | No | No |
+| `list_endpoints` | Lists all 68 endpoints: path, method, category, description, price (USD), parameters. Optional `category` and `search` filters. | No | No |
 | `get_endpoint_data` | Calls an endpoint on the live API. Returns the data, or the 402 quote + how to pay. | Yes | Only in paid mode |
 
 ### `get_endpoint_data` arguments

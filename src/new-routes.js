@@ -43,15 +43,8 @@ const FRED_SERIES = {
   '/v1/fred/treasury-5y':               { code: 'DGS5', name: '5-Year Treasury', desc: '5-year Treasury constant maturity rate' },
   '/v1/fred/treasury-10y':              { code: 'DGS10', name: '10-Year Treasury', desc: '10-year Treasury constant maturity rate' },
   '/v1/fred/treasury-30y':              { code: 'DGS30', name: '30-Year Treasury', desc: '30-year Treasury constant maturity rate' },
-  '/v1/fred/mortgage-30y':              { code: 'MORTGAGE30US', name: '30-Year Fixed Mortgage', desc: '30-year fixed-rate mortgage average' },
-  '/v1/fred/bbb-corporate-yield':       { code: 'BAMLC0A4CBBB', name: 'BBB Corporate Yield', desc: 'ICE BofA BBB US Corporate Index Option-Adjusted Yield' },
-  '/v1/fred/high-yield-spread':         { code: 'BAMLH0A0HYM2', name: 'High Yield Spread', desc: 'ICE BofA US High Yield Index Option-Adjusted Spread' },
-  '/v1/fred/a-rated-spread':            { code: 'BAMLC0A3CA', name: 'A-Rated Corporate Spread', desc: 'ICE BofA Single-A US Corporate Index OAS' },
 
   // ── Sentiment ──
-  '/v1/fred/consumer-confidence':       { code: 'UMCSENT', name: 'U Michigan Consumer Sentiment', desc: 'University of Michigan consumer sentiment index' },
-  '/v1/fred/conference-board-ci':       { code: 'CSCICP03USM665S', name: 'Conference Board CI', desc: 'Conference Board consumer confidence index (OECD)' },
-  '/v1/fred/inflation-expectations':    { code: 'MICH', name: 'Inflation Expectations', desc: 'University of Michigan 1-year inflation expectations' },
   '/v1/fred/leading-indicators':        { code: 'USSLIND', name: 'Leading Economic Index', desc: 'Conference Board Leading Economic Index for the US' },
 
   // ── Trade ──
@@ -61,8 +54,6 @@ const FRED_SERIES = {
   // ── Housing ──
   '/v1/fred/housing-starts':            { code: 'HOUST', name: 'Housing Starts', desc: 'New privately-owned housing units started (thousands)' },
   '/v1/fred/building-permits':          { code: 'PERMIT', name: 'Building Permits', desc: 'New privately-owned housing units authorized (thousands)' },
-  '/v1/fred/existing-home-sales':       { code: 'EXHOSLUSM495S', name: 'Existing Home Sales', desc: 'Existing home sales, millions (SAAR)' },
-  '/v1/fred/case-shiller':              { code: 'CSUSHPINSA', name: 'Case-Shiller Home Price Index', desc: 'S&P/Case-Shiller US National Home Price Index' },
   '/v1/fred/homeownership-rate':        { code: 'RHORUSQ156N', name: 'Homeownership Rate', desc: 'Homeownership rate for the US' },
 
   // ── Other ──
@@ -73,7 +64,6 @@ const FRED_SERIES = {
   '/v1/fred/total-vehicle-sales':       { code: 'TOTALSA', name: 'Total Vehicle Sales', desc: 'Total vehicle sales, millions (SAAR)' },
   '/v1/fred/federal-debt':              { code: 'GFDEGDQ188S', name: 'Federal Debt-to-GDP', desc: 'Federal debt as percent of GDP' },
   '/v1/fred/federal-deficit':           { code: 'MTSDS133FMS', name: 'Federal Surplus/Deficit', desc: 'Federal surplus or deficit, billions' },
-  '/v1/fred/vix':                       { code: 'VIXCLS', name: 'VIX Index', desc: 'CBOE Volatility Index: VIX' },
 };
 
 // ============================================================
@@ -123,7 +113,6 @@ const BUNDLE_SERIES = {
   fed_funds:      { code: 'FEDFUNDS', name: 'Fed Funds Rate' },
   payrolls:       { code: 'PAYEMS', name: 'Nonfarm Payrolls' },
   m2:             { code: 'M2SL',   name: 'M2 Money Stock' },
-  vix:            { code: 'VIXCLS', name: 'VIX Index' },
   trade_balance:  { code: 'BOPGSTB', name: 'Trade Balance' },
 };
 
@@ -156,7 +145,7 @@ function buildEndpointMeta() {
 
   // Premium endpoints
   meta['/v1/macro/bundle'] = {
-    price: 0.10, desc: 'Macro Bundle: Treasury + CPI + GDP + Employment + Fed Funds + M2 + VIX + Trade (single call)',
+    price: 0.10, desc: 'Macro Bundle: Treasury + CPI + GDP + Employment + Fed Funds + M2 + Trade (single call)',
     method: 'GET', type: 'bundle'
   };
   meta['/v1/macro/recession-probability'] = {

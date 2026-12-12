@@ -38,7 +38,7 @@ info:
     - U.S. Treasury rates: 11 maturities via FRED DGS series
 
 
-    **Catalog:** 78 priced routes advertised via `/.well-known/x402` (aliases + composites + AI).
+    **Catalog:** 68 priced routes advertised via `/.well-known/x402` (aliases + composites + AI).
 
     '
   contact:
@@ -640,37 +640,6 @@ paths:
           description: Payment Required — x402 challenge
       security:
       - x402PaymentSignature: []
-  /v1/fred/a-rated-spread:
-    get:
-      summary: ICE BofA Single-A US Corporate Index OAS
-      description: 'ICE BofA Single-A US Corporate Index OAS.
-
-
-        **Pricing:** $0.05 USDC per call (x402 on Base).
-
-
-        Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
-      operationId: v1_fred_a_rated_spread
-      x-payment-info:
-        price:
-          currency: USD
-          mode: fixed
-          amount: '0.05'
-        protocols:
-        - x402: {}
-      tags:
-      - FRED
-      responses:
-        '200':
-          description: Paid success — JSON payload with data and provenance
-          content:
-            application/json:
-              schema:
-                type: object
-        '402':
-          description: Payment Required — x402 challenge
-      security:
-      - x402PaymentSignature: []
   /v1/fred/average-hourly-earnings:
     get:
       summary: Average hourly earnings of all employees, total private
@@ -702,37 +671,6 @@ paths:
           description: Payment Required — x402 challenge
       security:
       - x402PaymentSignature: []
-  /v1/fred/bbb-corporate-yield:
-    get:
-      summary: ICE BofA BBB US Corporate Index Option-Adjusted Yield
-      description: 'ICE BofA BBB US Corporate Index Option-Adjusted Yield.
-
-
-        **Pricing:** $0.05 USDC per call (x402 on Base).
-
-
-        Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
-      operationId: v1_fred_bbb_corporate_yield
-      x-payment-info:
-        price:
-          currency: USD
-          mode: fixed
-          amount: '0.05'
-        protocols:
-        - x402: {}
-      tags:
-      - FRED
-      responses:
-        '200':
-          description: Paid success — JSON payload with data and provenance
-          content:
-            application/json:
-              schema:
-                type: object
-        '402':
-          description: Payment Required — x402 challenge
-      security:
-      - x402PaymentSignature: []
   /v1/fred/building-permits:
     get:
       summary: New privately-owned housing units authorized (thousands)
@@ -744,99 +682,6 @@ paths:
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
       operationId: v1_fred_building_permits
-      x-payment-info:
-        price:
-          currency: USD
-          mode: fixed
-          amount: '0.05'
-        protocols:
-        - x402: {}
-      tags:
-      - FRED
-      responses:
-        '200':
-          description: Paid success — JSON payload with data and provenance
-          content:
-            application/json:
-              schema:
-                type: object
-        '402':
-          description: Payment Required — x402 challenge
-      security:
-      - x402PaymentSignature: []
-  /v1/fred/case-shiller:
-    get:
-      summary: S&P/Case-Shiller US National Home Price Index
-      description: 'S&P/Case-Shiller US National Home Price Index.
-
-
-        **Pricing:** $0.05 USDC per call (x402 on Base).
-
-
-        Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
-      operationId: v1_fred_case_shiller
-      x-payment-info:
-        price:
-          currency: USD
-          mode: fixed
-          amount: '0.05'
-        protocols:
-        - x402: {}
-      tags:
-      - FRED
-      responses:
-        '200':
-          description: Paid success — JSON payload with data and provenance
-          content:
-            application/json:
-              schema:
-                type: object
-        '402':
-          description: Payment Required — x402 challenge
-      security:
-      - x402PaymentSignature: []
-  /v1/fred/conference-board-ci:
-    get:
-      summary: Conference Board consumer confidence index (OECD)
-      description: 'Conference Board consumer confidence index (OECD).
-
-
-        **Pricing:** $0.05 USDC per call (x402 on Base).
-
-
-        Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
-      operationId: v1_fred_conference_board_ci
-      x-payment-info:
-        price:
-          currency: USD
-          mode: fixed
-          amount: '0.05'
-        protocols:
-        - x402: {}
-      tags:
-      - FRED
-      responses:
-        '200':
-          description: Paid success — JSON payload with data and provenance
-          content:
-            application/json:
-              schema:
-                type: object
-        '402':
-          description: Payment Required — x402 challenge
-      security:
-      - x402PaymentSignature: []
-  /v1/fred/consumer-confidence:
-    get:
-      summary: University of Michigan consumer sentiment index
-      description: 'University of Michigan consumer sentiment index.
-
-
-        **Pricing:** $0.05 USDC per call (x402 on Base).
-
-
-        Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
-      operationId: v1_fred_consumer_confidence
       x-payment-info:
         price:
           currency: USD
@@ -992,37 +837,6 @@ paths:
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
       operationId: v1_fred_current_account
-      x-payment-info:
-        price:
-          currency: USD
-          mode: fixed
-          amount: '0.05'
-        protocols:
-        - x402: {}
-      tags:
-      - FRED
-      responses:
-        '200':
-          description: Paid success — JSON payload with data and provenance
-          content:
-            application/json:
-              schema:
-                type: object
-        '402':
-          description: Payment Required — x402 challenge
-      security:
-      - x402PaymentSignature: []
-  /v1/fred/existing-home-sales:
-    get:
-      summary: Existing home sales, millions (SAAR)
-      description: 'Existing home sales, millions (SAAR).
-
-
-        **Pricing:** $0.05 USDC per call (x402 on Base).
-
-
-        Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
-      operationId: v1_fred_existing_home_sales
       x-payment-info:
         price:
           currency: USD
@@ -1291,37 +1105,6 @@ paths:
           description: Payment Required — x402 challenge
       security:
       - x402PaymentSignature: []
-  /v1/fred/high-yield-spread:
-    get:
-      summary: ICE BofA US High Yield Index Option-Adjusted Spread
-      description: 'ICE BofA US High Yield Index Option-Adjusted Spread.
-
-
-        **Pricing:** $0.05 USDC per call (x402 on Base).
-
-
-        Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
-      operationId: v1_fred_high_yield_spread
-      x-payment-info:
-        price:
-          currency: USD
-          mode: fixed
-          amount: '0.05'
-        protocols:
-        - x402: {}
-      tags:
-      - FRED
-      responses:
-        '200':
-          description: Paid success — JSON payload with data and provenance
-          content:
-            application/json:
-              schema:
-                type: object
-        '402':
-          description: Payment Required — x402 challenge
-      security:
-      - x402PaymentSignature: []
   /v1/fred/homeownership-rate:
     get:
       summary: Homeownership rate for the US
@@ -1395,37 +1178,6 @@ paths:
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
       operationId: v1_fred_industrial_production
-      x-payment-info:
-        price:
-          currency: USD
-          mode: fixed
-          amount: '0.05'
-        protocols:
-        - x402: {}
-      tags:
-      - FRED
-      responses:
-        '200':
-          description: Paid success — JSON payload with data and provenance
-          content:
-            application/json:
-              schema:
-                type: object
-        '402':
-          description: Payment Required — x402 challenge
-      security:
-      - x402PaymentSignature: []
-  /v1/fred/inflation-expectations:
-    get:
-      summary: University of Michigan 1-year inflation expectations
-      description: 'University of Michigan 1-year inflation expectations.
-
-
-        **Pricing:** $0.05 USDC per call (x402 on Base).
-
-
-        Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
-      operationId: v1_fred_inflation_expectations
       x-payment-info:
         price:
           currency: USD
@@ -1612,37 +1364,6 @@ paths:
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
       operationId: v1_fred_m2_money_stock
-      x-payment-info:
-        price:
-          currency: USD
-          mode: fixed
-          amount: '0.05'
-        protocols:
-        - x402: {}
-      tags:
-      - FRED
-      responses:
-        '200':
-          description: Paid success — JSON payload with data and provenance
-          content:
-            application/json:
-              schema:
-                type: object
-        '402':
-          description: Payment Required — x402 challenge
-      security:
-      - x402PaymentSignature: []
-  /v1/fred/mortgage-30y:
-    get:
-      summary: 30-year fixed-rate mortgage average
-      description: '30-year fixed-rate mortgage average.
-
-
-        **Pricing:** $0.05 USDC per call (x402 on Base).
-
-
-        Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
-      operationId: v1_fred_mortgage_30y
       x-payment-info:
         price:
           currency: USD
@@ -2221,37 +1942,6 @@ paths:
           description: Payment Required — x402 challenge
       security:
       - x402PaymentSignature: []
-  /v1/fred/vix:
-    get:
-      summary: 'CBOE Volatility Index: VIX'
-      description: 'CBOE Volatility Index: VIX.
-
-
-        **Pricing:** $0.05 USDC per call (x402 on Base).
-
-
-        Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
-      operationId: v1_fred_vix
-      x-payment-info:
-        price:
-          currency: USD
-          mode: fixed
-          amount: '0.05'
-        protocols:
-        - x402: {}
-      tags:
-      - FRED
-      responses:
-        '200':
-          description: Paid success — JSON payload with data and provenance
-          content:
-            application/json:
-              schema:
-                type: object
-        '402':
-          description: Payment Required — x402 challenge
-      security:
-      - x402PaymentSignature: []
   /v1/fred/{series_id}:
     get:
       summary: Fetch FRED economic series data
@@ -2417,9 +2107,9 @@ paths:
           $ref: '#/components/responses/ServiceUnavailable'
   /v1/macro/bundle:
     get:
-      summary: 'Macro Bundle: Treasury + CPI + GDP + Employment + Fed Funds + M2 + VIX + Trade (single
+      summary: 'Macro Bundle: Treasury + CPI + GDP + Employment + Fed Funds + M2 + Trade (single
         call)'
-      description: 'Macro Bundle: Treasury + CPI + GDP + Employment + Fed Funds + M2 + VIX + Trade (single
+      description: 'Macro Bundle: Treasury + CPI + GDP + Employment + Fed Funds + M2 + Trade (single
         call).
 
 
@@ -2484,13 +2174,13 @@ paths:
       summary: Complete macroeconomic snapshot
       description: 'Fetches all major economic indicators in a single call:
 
-        GDP, UNRATE, CPI, FEDFUNDS, DGS10, DGS2, T10Y2Y, VIX, Dollar Index, Consumer Sentiment.
+        GDP, UNRATE, CPI, FEDFUNDS, DGS10, DGS2, T10Y2Y, Dollar Index.
 
 
         **Price:** $0.05
 
 
-        **Indicators (10 total):**
+        **Indicators (8 total):**
 
         - GDP: Gross Domestic Product
 
@@ -2506,11 +2196,7 @@ paths:
 
         - T10Y2Y: 10Y-2Y Yield Spread
 
-        - VIXCLS: VIX Volatility Index
-
         - DTWEXBGS: Trade Weighted U.S. Dollar Index
-
-        - UMCSENT: Consumer Sentiment Index
 
         '
       operationId: getMacroSnapshot
@@ -2568,11 +2254,7 @@ paths:
                             $ref: '#/components/schemas/Indicator'
                           yield_spread_10y2y:
                             $ref: '#/components/schemas/Indicator'
-                          vix:
-                            $ref: '#/components/schemas/Indicator'
                           dollar_index:
-                            $ref: '#/components/schemas/Indicator'
-                          consumer_sentiment:
                             $ref: '#/components/schemas/Indicator'
                       deterministic:
                         type: boolean
@@ -3395,7 +3077,7 @@ components:
         count:
           type: integer
           description: Number of paid endpoints (length of endpoints)
-          example: 78
+          example: 68
         payment:
           type: object
           properties:

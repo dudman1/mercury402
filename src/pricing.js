@@ -47,14 +47,7 @@ const PRICING = {
   '/v1/fred/treasury-5y':               0.05,
   '/v1/fred/treasury-10y':              0.05,
   '/v1/fred/treasury-30y':              0.05,
-  '/v1/fred/mortgage-30y':              0.05,
-  '/v1/fred/bbb-corporate-yield':       0.05,
-  '/v1/fred/high-yield-spread':         0.05,
-  '/v1/fred/a-rated-spread':            0.05,
   // Sentiment
-  '/v1/fred/consumer-confidence':       0.05,
-  '/v1/fred/conference-board-ci':       0.05,
-  '/v1/fred/inflation-expectations':    0.05,
   '/v1/fred/leading-indicators':        0.05,
   // Trade
   '/v1/fred/trade-balance':             0.05,
@@ -62,8 +55,6 @@ const PRICING = {
   // Housing
   '/v1/fred/housing-starts':            0.05,
   '/v1/fred/building-permits':          0.05,
-  '/v1/fred/existing-home-sales':       0.05,
-  '/v1/fred/case-shiller':              0.05,
   '/v1/fred/homeownership-rate':        0.05,
   // Other
   '/v1/fred/industrial-production':     0.05,
@@ -73,7 +64,6 @@ const PRICING = {
   '/v1/fred/total-vehicle-sales':       0.05,
   '/v1/fred/federal-debt':              0.05,
   '/v1/fred/federal-deficit':           0.05,
-  '/v1/fred/vix':                       0.05,
 
   // ── Forex Cross-Rates (FRED DEX series) ──
   '/v1/forex/eur-usd':  0.05,

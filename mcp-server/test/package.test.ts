@@ -28,8 +28,8 @@ describe('compiled package is self-contained', () => {
   it('bakes the full catalog into the build output', () => {
     const built = JSON.parse(readFileSync(join(out, 'catalog.json'), 'utf8'));
     expect(built).toEqual(sourceCatalog);
-    expect(built.count).toBe(78);
-    expect(built.endpoints).toHaveLength(78);
+    expect(built.count).toBe(68);
+    expect(built.endpoints).toHaveLength(68);
   });
 
   it('never references the repo source or reads files at runtime', () => {
@@ -43,7 +43,7 @@ describe('compiled package is self-contained', () => {
 
   it('loads the catalog from an isolated directory', async () => {
     const mod = await import(pathToFileURL(join(out, 'catalog.js')).href);
-    expect(mod.CATALOG.count).toBe(78);
+    expect(mod.CATALOG.count).toBe(68);
     expect(mod.findEndpoint('/v1/fred/UNRATE').endpoint.path).toBe('/v1/fred/{series_id}');
   });
 

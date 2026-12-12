@@ -24,7 +24,7 @@ const BASE_DESCRIPTIONS = {
   '/v1/treasury/yield-curve/historical': 'Historical yield curve data (max 90-day range)',
   '/v1/treasury/auction-results/recent': 'Recent Treasury auction results',
   '/v1/treasury/tips-rates/current': 'Current TIPS rates (5, 7, 10, 20, 30-year)',
-  '/v1/macro/snapshot/all': 'Complete macro snapshot: GDP, CPI, UNRATE, yields, VIX',
+  '/v1/macro/snapshot/all': 'Complete macro snapshot: GDP, CPI, UNRATE, fed funds, yields, dollar index',
   '/v1/composite/economic-dashboard': 'Economic overview: GDP, CPI, and Unemployment in one call',
   '/v1/composite/inflation-tracker': 'Inflation metrics: CPI, PCE, and Core CPI',
   '/v1/composite/labor-market': 'Labor market health: Unemployment, Jobless Claims, Nonfarm Payrolls',
