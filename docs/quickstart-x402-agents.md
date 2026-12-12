@@ -2,11 +2,11 @@
 
 ## Quick Start
 
-Mercury402 provides deterministic financial data via x402 micropayments. No API keys, no rate limits - just pay per call.
+Mercury402 provides deterministic financial data via x402 micropayments. No API keys - just pay per call.
 
 ### Discovery
 
-Your agent can auto-discover Mercury402 via the x402 marketplace:
+Your agent can discover every endpoint and price from the x402 discovery document:
 
 ```bash
 curl https://api.mercury402.com/.well-known/x402
@@ -14,42 +14,47 @@ curl https://api.mercury402.com/.well-known/x402
 
 ### Available Endpoints
 
-#### 1. US Treasury Yield Curve ($0.10)
+#### 1. US Treasury Yield Curve ($0.05)
 ```
 GET https://api.mercury402.com/v1/treasury/yield-curve/daily-snapshot
 ```
 
 Returns complete Treasury par yield curve with cryptographic provenance.
 
-**Response:**
+**Response shape** (values are illustrative):
 ```json
 {
   "data": {
-    "date": "2026-03-03",
-    "yields": {
-      "1mo": "4.25",
-      "3mo": "4.30",
-      "6mo": "4.35",
-      "1yr": "4.40",
-      "2yr": "4.45",
-      "3yr": "4.48",
-      "5yr": "4.52",
-      "7yr": "4.55",
-      "10yr": "4.58",
-      "20yr": "4.62",
-      "30yr": "4.65"
+    "record_date": "2026-03-03",
+    "rates": {
+      "1_MONTH": 4.25,
+      "3_MONTH": 4.30,
+      "6_MONTH": 4.35,
+      "1_YEAR": 4.40,
+      "2_YEAR": 4.45,
+      "3_YEAR": 4.48,
+      "5_YEAR": 4.52,
+      "7_YEAR": 4.55,
+      "10_YEAR": 4.58,
+      "20_YEAR": 4.62,
+      "30_YEAR": 4.65
     }
   },
   "provenance": {
-    "source": "U.S. Department of the Treasury",
-    "source_url": "https://home.treasury.gov/...",
+    "source": "Federal Reserve Economic Data (FRED) - U.S. Treasury rates",
+    "source_url": "https://fred.stlouisfed.org",
     "fetched_at": "2026-03-03T16:00:00.000Z",
+    "mercury_version": "v1.0",
+    "deterministic": true,
+    "cache_until": "2026-03-04T16:00:00.000Z",
+    "series_coverage": "11/11 maturities",
+    "record_date": "2026-03-03",
     "signature": "0x..."
   }
 }
 ```
 
-#### 2. FRED Economic Data ($0.15 single, $0.30 range)
+#### 2. FRED Economic Data ($0.05 single observation, $0.10 multi-observation or date range)
 ```
 GET https://api.mercury402.com/v1/fred/{series_id}
 ```
@@ -71,7 +76,7 @@ GET /v1/fred/UNRATE
 # CPI on specific date
 GET /v1/fred/CPIAUCSL?date=2026-01-01
 
-# GDP range (costs $0.30)
+# GDP range (costs $0.10)
 GET /v1/fred/GDP?observation_start=2025-01-01&observation_end=2026-01-01
 ```
 
@@ -141,34 +146,50 @@ curl -i https://api.mercury402.com/v1/treasury/yield-curve/daily-snapshot
 **Response:**
 ```
 HTTP/2 402 Payment Required
-X-Accept-Payment: x402 [BASE64_PAYMENT_INFO]
+Payment-Required: <base64 JSON payment descriptor>
 
+(body trimmed: the live body also carries description, mimeType, outputSchema and extra)
 {
-  "error": {
-    "code": "PAYMENT_REQUIRED",
-    "message": "Payment required to access this endpoint"
-  }
+  "x402Version": 1,
+  "error": "payment required",
+  "accepts": [
+    {
+      "scheme": "exact",
+      "network": "base",
+      "maxAmountRequired": "50000",
+      "resource": "https://api.mercury402.com/v1/treasury/yield-curve/daily-snapshot",
+      "payTo": "0xF8d59270cBC746a7593D25b6569812eF1681C6D2",
+      "maxTimeoutSeconds": 120,
+      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+    }
+  ]
 }
 ```
 
 ### 2. Parse Payment Info
 
-Decode the `X-Accept-Payment` header:
+The price is in two places. The JSON body above is the x402 v1 descriptor. The `Payment-Required` header carries the x402 v2 descriptor as standard base64 JSON:
 
 ```javascript
 const paymentInfo = JSON.parse(
-  Buffer.from(base64url, 'base64url').toString()
+  Buffer.from(response.headers.get('Payment-Required'), 'base64').toString()
 );
 
 // {
-//   "scheme": "exact",
-//   "network": "eip155:8453",  // Base mainnet
-//   "amount": "100000",         // 0.10 USDC (6 decimals)
-//   "payTo": "0xF8d59270cBC746a7593D25b6569812eF1681C6D2",
-//   "maxTimeoutSeconds": 30,
-//   "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" // USDC on Base
+//   "x402Version": 2,
+//   "accepts": [{
+//     "scheme": "exact",
+//     "network": "eip155:8453",   // Base mainnet
+//     "amount": "50000",          // 0.05 USDC (6 decimals)
+//     "payTo": "0xF8d59270cBC746a7593D25b6569812eF1681C6D2",
+//     "maxTimeoutSeconds": 120,
+//     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" // USDC on Base
+//   }],
+//   "resource": { "url": "https://api.mercury402.com/v1/treasury/yield-curve/daily-snapshot", "method": "GET" }
 // }
 ```
+
+The amount field is `maxAmountRequired` in the v1 body and `amount` in the v2 header. Both are USDC atomic units.
 
 ### 3. Submit Payment
 
@@ -201,7 +222,6 @@ curl https://api.mercury402.com/v1/treasury/yield-curve/daily-snapshot \
 **Response:**
 ```
 HTTP/2 200 OK
-X-Mercury-Price: $0.10
 
 {
   "data": { ... },
@@ -225,10 +245,8 @@ def fetch_mercury_data(endpoint):
     
     if response.status_code == 402:
         # Parse payment info
-        payment_header = response.headers.get('X-Accept-Payment')
-        payment_info = json.loads(
-            base64.urlsafe_b64decode(payment_header.split()[1] + '==')
-        )
+        payment_header = response.headers.get('Payment-Required')
+        payment_info = json.loads(base64.b64decode(payment_header))
         
         # Submit payment (your payment logic here)
         payment_signature = submit_payment_and_build_header(payment_info)
@@ -253,9 +271,9 @@ async function fetchMercuryData(endpoint: string) {
   let response = await fetch(url);
   
   if (response.status === 402) {
-    const paymentHeader = response.headers.get('X-Accept-Payment');
+    const paymentHeader = response.headers.get('Payment-Required');
     const paymentInfo = JSON.parse(
-      Buffer.from(paymentHeader.split(' ')[1], 'base64url').toString()
+      Buffer.from(paymentHeader, 'base64').toString()
     );
     
     // Submit payment and build payment-signature
@@ -283,12 +301,12 @@ Pay only for what you use. No monthly fees, no API key management.
 Built for autonomous agents operating in x402 micropayment ecosystems.
 
 ---
-*Last updated: 2026-04-20 22:53 ET | Updated by: Forge*
+*Last updated: 2026-12-12 | Prices and 402 format checked against the live API*
 
 ### Low Cost
-- Treasury data: $0.10/call
-- Single FRED series: $0.15/call
-- FRED date range: $0.30/call
+- Treasury data: $0.05/call
+- Single FRED observation: $0.05/call
+- FRED multi-observation or date range: $0.10/call
 - Composite dashboards: $0.40-$0.50/call
 
 ### Base Mainnet
@@ -298,7 +316,7 @@ Settlement on Base (chain ID 8453) for minimal gas fees.
 
 - **Website:** https://api.mercury402.com
 - **Discovery:** https://api.mercury402.com/.well-known/x402
-- **Marketplace:** https://www.x402scan.com/server/mercury402
+- **Marketplace:** https://www.x402scan.com/server/c5a946b5-8cf9-41ef-944b-63137c0ee34e
 - **X/Twitter:** @Mercuryclaw1
 
 ## Example Use Cases
@@ -322,7 +340,7 @@ analyze_macro_conditions(dashboard['data'])
 ```python
 # Track yield curve inversions
 yields = fetch_mercury_data('/v1/treasury/yield-curve/daily-snapshot')
-if yields['data']['yields']['2yr'] > yields['data']['yields']['10yr']:
+if yields['data']['rates']['2_YEAR'] > yields['data']['rates']['10_YEAR']:
     alert_recession_signal()
 ```
 

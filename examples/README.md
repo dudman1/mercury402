@@ -20,15 +20,9 @@ PAYMENT_SIGNATURE='<base64_x402_payment_payload>' node mercury-agent.js
 - No npm install needed (uses only Node built-ins)
 - A valid x402 payment payload for the request you are making
 
-### 2. Production Mode (Real Payments)
+### 2. Real payments
 
-```bash
-MERCURY_WALLET_KEY=0x... node mercury-agent.js
-```
-
-**Requirements:**
-- Funded wallet with USDC on Base (chain 8453)
-- x402 wallet / payment processor integration that builds the `payment-signature` header
+This demo does not sign payments. Without `PAYMENT_SIGNATURE` it prints the price from the 402 and stops. To pay, build a signed x402 payment payload with your own x402 client and pass it as `PAYMENT_SIGNATURE`, or use the MCP server in paid mode (see [`mcp-server/README.md`](../mcp-server/README.md)).
 
 ### 3. Custom Server
 
@@ -75,26 +69,16 @@ MERCURY_API=http://localhost:4020 PAYMENT_SIGNATURE='<base64_x402_payment_payloa
 |----------|---------|-------------|
 | `MERCURY_API` | `https://api.mercury402.com` | API base URL |
 | `PAYMENT_SIGNATURE` | (none) | Optional prebuilt x402 payment payload for a demo request |
-| `MERCURY_WALLET_KEY` | (none) | Private key for real x402 payment signing/integration |
 
-### Swap in Your Own Wallet
+### Paying for real calls
 
-**For production:**
+The script has no wallet integration and reads no private key. Each paid request needs its own signed x402 payment payload:
 
-1. Fund wallet with USDC on Base:
-   ```
-   Network: Base (8453)
-   Asset: USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913)
-   ```
-
-2. Export private key:
+1. Hold USDC on Base (chain 8453, asset `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) in a wallet your x402 client controls.
+2. Have that client build the payload for the request you are making.
+3. Pass it in:
    ```bash
-   export MERCURY_WALLET_KEY=0x1234567890abcdef...
-   ```
-
-3. Run agent:
-   ```bash
-   node mercury-agent.js
+   PAYMENT_SIGNATURE='<base64_x402_payment_payload>' node mercury-agent.js
    ```
 
 **Cost per run:**
@@ -143,7 +127,7 @@ Mode: payment-signature flow
   Series: UNRATE
 
 ╔═══════════════════════════════════════╗
-║   Total Spent: $0.17                  ║
+║   Total Spent: $0.15                  ║
 ╚═══════════════════════════════════════╝
 ```
 
@@ -255,7 +239,7 @@ CMD ["node", "mercury-agent.js"]
 ## Support
 
 Questions or issues? Open an issue at:
-https://github.com/your-repo/mercury-x402-service
+https://github.com/dudman1/mercury402/issues
 
 ---
 

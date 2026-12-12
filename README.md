@@ -4,7 +4,7 @@
 
 ## Deterministic Finance Data for Autonomous Agents
 
-Mercury402 provides pay-per-call economic data APIs for AI agents and autonomous systems. No API keys, no accounts, no rate limits—just pay in USDC on Base via the x402 protocol and get instant access to Federal Reserve data, Treasury yields, and macro indicators with cryptographic provenance.
+Mercury402 provides pay-per-call economic data APIs for AI agents and autonomous systems. No API keys, no accounts—just pay in USDC on Base via the x402 protocol and get instant access to Federal Reserve data, Treasury yields, and macro indicators with cryptographic provenance.
 
 **Live at:** https://api.mercury402.com
 
@@ -108,7 +108,7 @@ Other MCP clients can run the same `npx -y mercury402-mcp` command over stdio. P
 3. **Retry request** → Include `payment-signature: <base64_x402_payment_payload>`
 4. **Receive data** → Server verifies and redeems the payment, then returns signed data
 
-**Marketplace listing:** https://www.x402scan.com/server/mercury402
+**Marketplace listing:** https://www.x402scan.com/server/c5a946b5-8cf9-41ef-944b-63137c0ee34e
 
 ---
 
@@ -116,7 +116,7 @@ Other MCP clients can run the same `npx -y mercury402-mcp` command over stdio. P
 
 - **Swagger UI:** https://api.mercury402.com/docs/api
 - **OpenAPI Spec:** https://api.mercury402.com/openapi.json
-- **x402scan Listing:** https://www.x402scan.com/server/mercury402
+- **x402scan Listing:** https://www.x402scan.com/server/c5a946b5-8cf9-41ef-944b-63137c0ee34e
 - **Examples:** [`examples/README.md`](./examples/README.md)
 
 ---
@@ -126,7 +126,7 @@ Other MCP clients can run the same `npx -y mercury402-mcp` command over stdio. P
 ✅ **No API keys or accounts** — Pay-per-call via USDC on Base  
 ✅ **Deterministic data** — All responses include FRED series metadata and provenance signatures  
 ✅ **Cryptographic provenance** — ECDSA signatures verify data authenticity  
-✅ **Rate-limited free tier** — Health and discovery endpoints always available  
+✅ **Free discovery** — Health, catalog and docs endpoints need no payment  
 ✅ **Agent-friendly** — Designed for autonomous systems and AI agents  
 
 ---
