@@ -78,7 +78,7 @@
   .qs-copy { background: var(--bg-3); border: 1px solid var(--border); color: var(--text-2); font-family: var(--mono); font-size: 0.7rem; padding: 4px 10px; border-radius: 5px; cursor: pointer; transition: color 0.15s; letter-spacing: 0.03em; }
   .qs-copy:hover { color: var(--text); }
   .stats-bar { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--bg-2); padding: 32px 0; }
-  .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
   .stat { text-align: center; padding: 8px 24px; border-right: 1px solid var(--border); }
   .stat:last-child { border-right: none; }
   .stat-value { font-family: var(--serif); font-size: 1.9rem; color: var(--text); letter-spacing: -0.03em; line-height: 1; margin-bottom: 5px; }
@@ -153,7 +153,7 @@
     .how-grid { grid-template-columns: 1fr; gap: 40px; }
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
     .stat { border-right: none; border-bottom: 1px solid var(--border); }
-    .stat:nth-child(5), .stat:last-child { border-bottom: none; }
+    .stat:nth-child(3), .stat:last-child { border-bottom: none; }
     .flow-steps { grid-template-columns: 1fr; }
     .flow-step { border-right: none; border-bottom: 1px solid var(--border); }
     .flow-step:last-child { border-bottom: none; }
@@ -182,7 +182,7 @@
       <li><a href="https://www.x402scan.com/server/dff9ad75-5d4b-4921-b975-fec7f38a1369" target="_blank">x402scan</a></li>
       <li><a href="https://github.com/dudman1/mercury402" target="_blank">GitHub</a></li>
       <li><a href="https://x.com/Mercuryclaw1" target="_blank" style="color: var(--accent)">X</a></li>
-      <li><a href="https://api.mercury402.com" class="nav-cta">API Docs →</a></li>
+      <li><a href="https://api.mercury402.com/docs" class="nav-cta">API Docs →</a></li>
     </ul>
   </div>
 </nav>
@@ -192,7 +192,7 @@
     <h1>78 live endpoints<br>for <em>autonomous agents</em></h1>
     <p class="hero-sub">Treasury curves, 53 FRED series endpoints, forex, yield spreads, breakeven inflation, macro bundles, recession probability, and composite dashboards. Pay per call with USDC on Base. No API keys. No subscriptions. No accounts.</p>
     <div class="hero-actions">
-      <a href="https://api.mercury402.com" class="btn-primary">API Discovery →</a>
+      <a href="https://api.mercury402.com/docs" class="btn-primary">API Quickstart →</a>
       <a href="#endpoints" class="btn-secondary">Browse endpoints</a>
     </div>
     <div class="quickstart">
@@ -209,10 +209,9 @@
   <div class="container">
     <div class="stats-grid">
       <div class="stat"><div class="stat-value"><em>78</em></div><div class="stat-label">Live Endpoints</div></div>
-      <div class="stat"><div class="stat-value" id="stat-revenue"><em>—</em></div><div class="stat-label">Revenue</div></div>
-      <div class="stat"><div class="stat-value" id="stat-calls">—</div><div class="stat-label">API Calls</div></div>
-      <div class="stat"><div class="stat-value" id="stat-customers">—</div><div class="stat-label">Customers</div></div>
-      <div class="stat"><div class="stat-value" id="stat-milestone"><em>—</em></div><div class="stat-label">Next Milestone</div></div>
+      <div class="stat"><div class="stat-value"><em>$0.05</em></div><div class="stat-label">Base Price Per Call</div></div>
+      <div class="stat"><div class="stat-value">USDC</div><div class="stat-label">Paid On Base</div></div>
+      <div class="stat"><div class="stat-value"><em>0</em></div><div class="stat-label">API Keys Or Accounts</div></div>
     </div>
   </div>
 </div>
@@ -220,7 +219,7 @@
   <div class="container">
     <div class="section-eyebrow">Use with Claude</div>
     <h2 class="section-title">Mercury402 as an<br><em>MCP server.</em></h2>
-    <p class="section-desc">Give Claude and other MCP clients direct access to all 78 endpoints. One command, no install step, no account.</p>
+    <p class="section-desc">Give Claude and other MCP clients direct access to all 78 endpoints. One command with Node.js 20.10+, no account.</p>
     <div class="quickstart mcp-install">
       <div class="qs-code">
         <span class="qs-prompt">$</span>
@@ -265,7 +264,7 @@
   <div class="container">
     <div class="section-eyebrow">How it works</div>
     <h2 class="section-title">One call. One payment.<br><em>78 routes live.</em></h2>
-    <p class="section-desc">Mercury402 implements the x402 payment protocol for deterministic financial data: one endpoint, one price, one USDC payment on Base, one signed JSON response.</p>
+    <p class="section-desc">Mercury402 implements the x402 payment protocol for deterministic financial data: one request, one quoted price, one USDC payment on Base, one signed JSON response.</p>
     <div class="how-grid">
       <div class="steps-list">
         <div class="step-item"><span class="step-num">01</span><div class="step-content"><h4>Discover 78 endpoints</h4><p>Treasury, FRED, forex, spreads, breakeven inflation, macro intelligence, and composite dashboards are exposed as direct HTTP routes.</p></div></div>
@@ -288,7 +287,7 @@
     <div class="endpoints-header">
       <div class="section-eyebrow">Endpoints</div>
       <h2 class="section-title">78 live endpoints.<br><em>Real financial data.</em></h2>
-      <p class="section-desc">Complete coverage across 7 core categories: Treasury (4), FRED Series (53), Forex (4), Yield Spreads (5), Breakeven Inflation (4), Macro Intelligence (3), and Composite (3). Pricing is $0.05 base, $0.10 for macro premium endpoints, $0.40 for inflation and labor composites, and $0.50 for the economic dashboard.</p>
+      <p class="section-desc">76 data endpoints across 7 core categories: Treasury (4), FRED Series (53), Forex (4), Yield Spreads (5), Breakeven Inflation (4), Macro Intelligence (3), and Composite (3), plus 2 AI endpoints (briefing $0.10, ask $0.15) listed in the API catalog. Pricing is $0.05 base, $0.10 for macro premium endpoints and for FRED multi-observation or date-range requests, $0.40 for inflation and labor composites, and $0.50 for the economic dashboard.</p>
     </div>
     <div class="endpoint-groups">
       <div>
@@ -314,9 +313,9 @@
           </div>
           <div class="endpoint-row">
             <div>
-              <div class="endpoint-name">Auction Results</div>
+              <div class="endpoint-name">Auction Results (proxy)</div>
               <div class="endpoint-path"><strong>GET</strong> /v1/treasury/auction-results/recent</div>
-              <div class="endpoint-desc">Recent Treasury auction results and proxy issuance data.</div>
+              <div class="endpoint-desc">Recent HQM corporate bond yields (1Y to 30Y), served as a proxy for Treasury auction results.</div>
             </div>
             <span class="endpoint-tag">Treasury</span>
             <span class="endpoint-price">$0.05 / call</span>
@@ -1024,12 +1023,12 @@
   <div class="container">
     <div class="section-eyebrow">Payment flow</div>
     <h2 class="section-title">How <em>x402</em> micropayments work</h2>
-    <p class="section-desc">USDC on Base. Sub-second settlement. One deterministic response per call, from $0.05 single-series pulls to premium macro and composite products.</p>
+    <p class="section-desc">USDC on Base. One deterministic response per call, from $0.05 single-series pulls to premium macro and composite products.</p>
     <div class="flow-steps">
       <div class="flow-step"><div class="flow-step-num">01</div><div class="flow-step-title">Request</div><div class="flow-step-desc"><span>GET</span> /endpoint</div><div class="flow-arrow">→</div></div>
       <div class="flow-step"><div class="flow-step-num">02</div><div class="flow-step-title">402 Response</div><div class="flow-step-desc">Payment descriptor returned</div><div class="flow-arrow">→</div></div>
       <div class="flow-step"><div class="flow-step-num">03</div><div class="flow-step-title">Pay USDC</div><div class="flow-step-desc">On <span>Base L2</span> via x402</div><div class="flow-arrow">→</div></div>
-      <div class="flow-step"><div class="flow-step-num">04</div><div class="flow-step-title">Verify</div><div class="flow-step-desc">On-chain in <span>~1.4s</span></div><div class="flow-arrow">→</div></div>
+      <div class="flow-step"><div class="flow-step-num">04</div><div class="flow-step-title">Verify</div><div class="flow-step-desc">Settled <span>on-chain</span></div><div class="flow-arrow">→</div></div>
       <div class="flow-step"><div class="flow-step-num">05</div><div class="flow-step-title">Data</div><div class="flow-step-desc">Deterministic <span>JSON</span> returned</div></div>
     </div>
   </div>
@@ -1040,7 +1039,7 @@
       <a href="/" class="footer-logo">mercury<em>402</em></a>
       <ul class="footer-links">
         <li><a href="https://www.x402scan.com/server/dff9ad75-5d4b-4921-b975-fec7f38a1369" target="_blank">x402scan</a></li>
-        <li><a href="https://api.mercury402.com" target="_blank">API Docs</a></li>
+        <li><a href="https://api.mercury402.com/docs" target="_blank">API Docs</a></li>
         <li><a href="https://x.com/Mercuryclaw1" target="_blank">X</a></li>
         <li><a href="https://github.com/dudman1/mercury402" target="_blank">GitHub</a></li>
       </ul>
@@ -1048,31 +1047,5 @@
     </div>
   </div>
 </footer>
-<script>
-(function() {
-  function nextMilestone(rev) {
-    var tiers = [1, 5, 10, 25, 50, 100, 250, 500, 1000];
-    for (var i = 0; i < tiers.length; i++) {
-      if (rev < tiers[i]) return '$' + tiers[i] + '.00';
-    }
-    return '$1,000+';
-  }
-  fetch('https://api.mercury402.com/metrics', { cache: 'no-store' })
-    .then(function(r) {
-      if (!r.ok) throw new Error('metrics ' + r.status);
-      return r.json();
-    })
-    .then(function(d) {
-      var rev = Number(d.total_revenue_usd) || 0;
-      document.getElementById('stat-revenue').innerHTML = '<em>$' + rev.toFixed(2) + '</em>';
-      document.getElementById('stat-calls').textContent = String(d.total_calls != null ? d.total_calls : '—');
-      document.getElementById('stat-customers').textContent = String(d.unique_wallets != null ? d.unique_wallets : '—');
-      document.getElementById('stat-milestone').innerHTML = '<em>' + nextMilestone(rev) + '</em>';
-    })
-    .catch(function() {
-      // Leave em dash placeholders — never show stale hardcoded revenue/calls.
-    });
-})();
-</script>
 </body>
 </html>
