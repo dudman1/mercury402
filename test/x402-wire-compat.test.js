@@ -119,7 +119,8 @@ function specInvariantErrors(bazaar) {
 }
 
 test('every priced route answers an unpaid probe with 402 and a strict standard-base64 JSON PAYMENT-REQUIRED header', async () => {
-  assert.ok(ENDPOINTS.length > 70, `expected the full priced catalog, got ${ENDPOINTS.length}`);
+  // 68 since the ten copyrighted series were retired (see retired-copyrighted-series.test.js)
+  assert.ok(ENDPOINTS.length >= 68, `expected the full priced catalog, got ${ENDPOINTS.length}`);
   for (const e of ENDPOINTS) {
     const where = `${e.method} ${concrete(e.path)}`;
     const { status, header } = await probe(e);

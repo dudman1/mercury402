@@ -9,6 +9,8 @@
 //   assert a paid handler did or did not reach upstream) and fails. With
 //   MERCURY_TEST_FRED_OBSERVATIONS=1, FRED observation requests instead get a
 //   canned single observation so a paid handler can answer 200.
+//   IDs in MERCURY_TEST_COPYRIGHT_FRED_IDS validate as real series whose FRED
+//   notes carry a copyright notice.
 //   MERCURY_TEST_UPSTREAM_DELAY_MS delays every stubbed upstream answer.
 // - With MERCURY_TEST_AI_STUB=1, global fetch answers the OpenRouter chat
 //   completions URL with a canned completion (logged the same way) so the
@@ -24,6 +26,7 @@ const axios = require('axios');
 process.env.MERCURY402_LOG_DIR = SANDBOX;
 
 const VALID_FRED_IDS = new Set((process.env.MERCURY_TEST_VALID_FRED_IDS || '').split(',').filter(Boolean));
+const COPYRIGHT_FRED_IDS = new Set((process.env.MERCURY_TEST_COPYRIGHT_FRED_IDS || '').split(',').filter(Boolean));
 const OBSERVATIONS_URL = 'https://api.stlouisfed.org/fred/series/observations';
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const UPSTREAM_DELAY_MS = Number(process.env.MERCURY_TEST_UPSTREAM_DELAY_MS || 0);
@@ -32,6 +35,9 @@ const upstreamDelay = () => (UPSTREAM_DELAY_MS > 0 ? new Promise((r) => setTimeo
 axios.get = async (url, config = {}) => {
   if (url === 'https://api.stlouisfed.org/fred/series') {
     const id = config.params && config.params.series_id;
+    if (COPYRIGHT_FRED_IDS.has(id)) {
+      return { status: 200, data: { seriess: [{ id, notes: 'Copyright, 2016, Example Data Owner. Reprinted with permission.' }] } };
+    }
     if (VALID_FRED_IDS.has(id)) return { status: 200, data: { seriess: [{ id }] } };
     const err = new Error('Bad Request');
     err.response = { status: 400 };

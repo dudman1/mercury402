@@ -1,8 +1,8 @@
 # Mercury402 discovery checklist
 
 ## Live
-- /.well-known/x402 — 78 accepts
-- /openapi.json — 78 /v1 paths
+- /.well-known/x402 — 68 accepts
+- /openapi.json — 68 /v1 paths
 - https://www.x402scan.com/server/mercury402 — 200
 - src/mcp-mercury.js MCP stdio (6 tools)
 

@@ -83,7 +83,8 @@ async function get(p) {
 }
 
 test('pricing lists named FRED endpoints and each has a named route definition', () => {
-  assert.ok(NAMED_FRED_PATHS.length >= 50, `expected the named FRED set, got ${NAMED_FRED_PATHS.length}`);
+  // 42 since the ten copyrighted series were retired (see retired-copyrighted-series.test.js)
+  assert.ok(NAMED_FRED_PATHS.length >= 42, `expected the named FRED set, got ${NAMED_FRED_PATHS.length}`);
   for (const p of NAMED_FRED_PATHS) assert.ok(FRED_SERIES[p], `${p} is priced but has no FRED_SERIES entry`);
 });
 

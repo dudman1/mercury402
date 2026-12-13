@@ -1,6 +1,6 @@
 # Mercury402
 
-![Live](https://img.shields.io/badge/status-live-brightgreen) ![Endpoints](https://img.shields.io/badge/endpoints-78-blue) ![Base/USDC](https://img.shields.io/badge/chain-Base%20%2F%20USDC-blue) ![x402](https://img.shields.io/badge/protocol-x402-purple)
+![Live](https://img.shields.io/badge/status-live-brightgreen) ![Endpoints](https://img.shields.io/badge/endpoints-68-blue) ![Base/USDC](https://img.shields.io/badge/chain-Base%20%2F%20USDC-blue) ![x402](https://img.shields.io/badge/protocol-x402-purple)
 
 ## Deterministic Finance Data for Autonomous Agents
 
@@ -16,7 +16,7 @@ Mercury402 provides pay-per-call economic data APIs for AI agents and autonomous
 |----------|------|--------------|
 | `GET /v1/fred/{series_id}` | Any FRED economic series | $0.05 |
 | `GET /v1/treasury/yield-curve/daily-snapshot` | Current Treasury yield curve (11 maturities) | $0.05 |
-| `GET /v1/macro/snapshot/all` | Complete macro snapshot (GDP, CPI, unemployment, rates, VIX, dollar index, sentiment) | $0.05 |
+| `GET /v1/macro/snapshot/all` | Complete macro snapshot (GDP, CPI, unemployment, fed funds, yields, dollar index) | $0.05 |
 | `POST /v1/treasury/yield-curve/historical` | Historical yield curves (max 90-day range) | $0.05 |
 | `GET /v1/treasury/auction-results/recent` | Recent auction results (HQM proxy) | $0.05 |
 | `GET /v1/treasury/tips-rates/current` | Current TIPS rates (5, 7, 10, 20, 30-year) | $0.05 |
@@ -31,13 +31,13 @@ Mercury402 provides pay-per-call economic data APIs for AI agents and autonomous
 | `GET /openapi.json` | OpenAPI 3.1 spec | Free |
 | `GET /docs/api` | Interactive Swagger UI | Free |
 
-**78 priced routes** in `/.well-known/x402` / `src/pricing.js` (FRED aliases, forex, spreads, breakeven, macro, composites, AI) plus free discovery/health/docs.
+**68 priced routes** in `/.well-known/x402` / `src/pricing.js` (FRED aliases, forex, spreads, breakeven, macro, composites, AI) plus free discovery/health/docs.
 
 ---
 
 ## Discovery
 
-Every document below is generated from `src/pricing.js` (what is charged) and the route modules, so they list the same 78 paid endpoints at the same prices.
+Every document below is generated from `src/pricing.js` (what is charged) and the route modules, so they list the same 68 paid endpoints at the same prices.
 
 | URL | Format | For |
 |-----|--------|-----|
@@ -72,7 +72,7 @@ See [`examples/`](./examples/) for agent integration code.
 
 ## Use with MCP
 
-The [`mercury402-mcp`](./mcp-server/) server exposes two tools, `list_endpoints` and `get_endpoint_data`, over the same 78 endpoints.
+The [`mercury402-mcp`](./mcp-server/) server exposes two tools, `list_endpoints` and `get_endpoint_data`, over the same 68 endpoints.
 
 ```bash
 npx -y mercury402-mcp

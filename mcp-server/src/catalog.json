@@ -12,7 +12,7 @@
     "asset": "USDC",
     "asset_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
   },
-  "count": 78,
+  "count": 68,
   "endpoints": [
     {
       "path": "/v1/ai/ask",
@@ -201,16 +201,6 @@
       "price_note": "Price doubles (2x) for a multi-observation response: when both observation_start and observation_end are supplied, or when limit > 1."
     },
     {
-      "path": "/v1/fred/a-rated-spread",
-      "method": "GET",
-      "category": "fred",
-      "description": "ICE BofA Single-A US Corporate Index OAS",
-      "price_usd": 0.05,
-      "price_usdc_atomic": "50000",
-      "params": [],
-      "fred_series_id": "BAMLC0A3CA"
-    },
-    {
       "path": "/v1/fred/average-hourly-earnings",
       "method": "GET",
       "category": "fred",
@@ -221,16 +211,6 @@
       "fred_series_id": "CES0500000003"
     },
     {
-      "path": "/v1/fred/bbb-corporate-yield",
-      "method": "GET",
-      "category": "fred",
-      "description": "ICE BofA BBB US Corporate Index Option-Adjusted Yield",
-      "price_usd": 0.05,
-      "price_usdc_atomic": "50000",
-      "params": [],
-      "fred_series_id": "BAMLC0A4CBBB"
-    },
-    {
       "path": "/v1/fred/building-permits",
       "method": "GET",
       "category": "fred",
@@ -239,36 +219,6 @@
       "price_usdc_atomic": "50000",
       "params": [],
       "fred_series_id": "PERMIT"
-    },
-    {
-      "path": "/v1/fred/case-shiller",
-      "method": "GET",
-      "category": "fred",
-      "description": "S&P/Case-Shiller US National Home Price Index",
-      "price_usd": 0.05,
-      "price_usdc_atomic": "50000",
-      "params": [],
-      "fred_series_id": "CSUSHPINSA"
-    },
-    {
-      "path": "/v1/fred/conference-board-ci",
-      "method": "GET",
-      "category": "fred",
-      "description": "Conference Board consumer confidence index (OECD)",
-      "price_usd": 0.05,
-      "price_usdc_atomic": "50000",
-      "params": [],
-      "fred_series_id": "CSCICP03USM665S"
-    },
-    {
-      "path": "/v1/fred/consumer-confidence",
-      "method": "GET",
-      "category": "fred",
-      "description": "University of Michigan consumer sentiment index",
-      "price_usd": 0.05,
-      "price_usdc_atomic": "50000",
-      "params": [],
-      "fred_series_id": "UMCSENT"
     },
     {
       "path": "/v1/fred/continuing-claims",
@@ -319,16 +269,6 @@
       "price_usdc_atomic": "50000",
       "params": [],
       "fred_series_id": "BOPBCA"
-    },
-    {
-      "path": "/v1/fred/existing-home-sales",
-      "method": "GET",
-      "category": "fred",
-      "description": "Existing home sales, millions (SAAR)",
-      "price_usd": 0.05,
-      "price_usdc_atomic": "50000",
-      "params": [],
-      "fred_series_id": "EXHOSLUSM495S"
     },
     {
       "path": "/v1/fred/fed-funds-rate",
@@ -411,16 +351,6 @@
       "fred_series_id": "A191RL1Q225SBEA"
     },
     {
-      "path": "/v1/fred/high-yield-spread",
-      "method": "GET",
-      "category": "fred",
-      "description": "ICE BofA US High Yield Index Option-Adjusted Spread",
-      "price_usd": 0.05,
-      "price_usdc_atomic": "50000",
-      "params": [],
-      "fred_series_id": "BAMLH0A0HYM2"
-    },
-    {
       "path": "/v1/fred/homeownership-rate",
       "method": "GET",
       "category": "fred",
@@ -449,16 +379,6 @@
       "price_usdc_atomic": "50000",
       "params": [],
       "fred_series_id": "INDPRO"
-    },
-    {
-      "path": "/v1/fred/inflation-expectations",
-      "method": "GET",
-      "category": "fred",
-      "description": "University of Michigan 1-year inflation expectations",
-      "price_usd": 0.05,
-      "price_usdc_atomic": "50000",
-      "params": [],
-      "fred_series_id": "MICH"
     },
     {
       "path": "/v1/fred/initial-claims",
@@ -494,7 +414,7 @@
       "path": "/v1/fred/leading-indicators",
       "method": "GET",
       "category": "fred",
-      "description": "Conference Board Leading Economic Index for the US",
+      "description": "Philadelphia Fed leading index for the US (the FRED series ends Feb 2020)",
       "price_usd": 0.05,
       "price_usdc_atomic": "50000",
       "params": [],
@@ -519,16 +439,6 @@
       "price_usdc_atomic": "50000",
       "params": [],
       "fred_series_id": "M2SL"
-    },
-    {
-      "path": "/v1/fred/mortgage-30y",
-      "method": "GET",
-      "category": "fred",
-      "description": "30-year fixed-rate mortgage average",
-      "price_usd": 0.05,
-      "price_usdc_atomic": "50000",
-      "params": [],
-      "fred_series_id": "MORTGAGE30US"
     },
     {
       "path": "/v1/fred/nonfarm-payrolls",
@@ -711,20 +621,10 @@
       "fred_series_id": "UNRATE"
     },
     {
-      "path": "/v1/fred/vix",
-      "method": "GET",
-      "category": "fred",
-      "description": "CBOE Volatility Index: VIX",
-      "price_usd": 0.05,
-      "price_usdc_atomic": "50000",
-      "params": [],
-      "fred_series_id": "VIXCLS"
-    },
-    {
       "path": "/v1/macro/bundle",
       "method": "GET",
       "category": "macro",
-      "description": "Macro Bundle: Treasury + CPI + GDP + Employment + Fed Funds + M2 + VIX + Trade (single call)",
+      "description": "Macro Bundle: Treasury + CPI + GDP + Employment + Fed Funds + M2 + Trade (single call)",
       "price_usd": 0.1,
       "price_usdc_atomic": "100000",
       "params": []
@@ -742,7 +642,7 @@
       "path": "/v1/macro/snapshot/all",
       "method": "GET",
       "category": "macro",
-      "description": "Complete macro snapshot: GDP, CPI, UNRATE, yields, VIX",
+      "description": "Complete macro snapshot: GDP, CPI, UNRATE, fed funds, yields, dollar index",
       "price_usd": 0.05,
       "price_usdc_atomic": "50000",
       "params": []

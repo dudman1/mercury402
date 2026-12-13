@@ -45,7 +45,7 @@ lsof -nP -iTCP:3402 -sTCP:LISTEN || echo "3402 free"
 pm2 start /Users/openclaw/mercury402-mcp-runtime/mcp-server/deploy/ecosystem.config.cjs
 pm2 logs mercury402-mcp --lines 5 --nostream
 #   ... streamable HTTP listening on http://127.0.0.1:3402/mcp; hosts: loopback, mcp.mercury402.com; 60/min per IP (CF-Connecting-IP), 600/min total
-curl -s http://127.0.0.1:3402/healthz          # {"status":"ok",...,"paid_mode":false,"endpoint_count":78,...}
+curl -s http://127.0.0.1:3402/healthz          # {"status":"ok",...,"paid_mode":false,"endpoint_count":68,...}
 pm2 save                                        # survive reboot
 ```
 
