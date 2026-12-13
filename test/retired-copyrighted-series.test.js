@@ -4,9 +4,10 @@
 // is used for anything other than personal use, so the routes were retired and
 // VIX / consumer sentiment were taken out of the macro snapshot and bundle.
 //
-// These tests stop the series coming back by accident: no source file may name
-// them, no discovery document may list them, and the retired paths must answer
-// with a free 400 instead of a payment quote.
+// These tests stop the series coming back by accident: only the deny-list
+// module may name them, no discovery document or page may list them, and both
+// the retired paths and the raw series IDs must answer with a free 400 instead
+// of a payment quote.
 const test = require('node:test');
 const assert = require('node:assert');
 const { spawn } = require('node:child_process');
@@ -17,6 +18,7 @@ const path = require('node:path');
 
 const { PRICING } = require('../src/pricing');
 const { FRED_SERIES } = require('../src/new-routes');
+const { isRestrictedSeries } = require('../src/restricted-series');
 
 const ROOT = path.join(__dirname, '..');
 const MERCHANT = '0x1111111111111111111111111111111111111111';
@@ -61,7 +63,10 @@ test.before(async () => {
       FRED_API_KEY: 'test-fred-key',
       BASE_RPC_URL: 'http://127.0.0.1:1',
       MERCURY_TEST_SANDBOX_DIR: sandbox,
-      MERCURY_TEST_VALID_FRED_IDS: 'CPIAUCSL,GDP,UNRATE',
+      // The retired IDs are marked valid on purpose: without the deny-list the
+      // generic /v1/fred/{series_id} route would quote a price for them.
+      MERCURY_TEST_VALID_FRED_IDS: ['CPIAUCSL', 'GDP', 'UNRATE', 'BAMLC0A0CM', ...RETIRED_SERIES].join(','),
+      MERCURY_TEST_COPYRIGHT_FRED_IDS: 'SP500',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -89,14 +94,18 @@ test.after(() => {
   if (sandbox) fs.rmSync(sandbox, { recursive: true, force: true });
 });
 
-test('no source file names a retired series', () => {
+test('only the deny-list module names a retired series', () => {
   const srcDir = path.join(ROOT, 'src');
   for (const file of fs.readdirSync(srcDir).filter((f) => f.endsWith('.js'))) {
+    if (file === 'restricted-series.js') continue;
     const text = fs.readFileSync(path.join(srcDir, file), 'utf8');
     for (const id of RETIRED_SERIES) {
-      assert.ok(!text.includes(id), `src/${file} still references ${id}`);
+      assert.ok(!new RegExp(`\\b${id}\\b`).test(text), `src/${file} still references ${id}`);
     }
   }
+  for (const id of RETIRED_SERIES) assert.ok(isRestrictedSeries(id), `${id} is not on the deny-list`);
+  assert.ok(!isRestrictedSeries('UNRATE'));
+  assert.ok(!isRestrictedSeries('CPIAUCSL'));
 });
 
 test('retired paths are gone from pricing and the named-route map', () => {
@@ -134,8 +143,42 @@ test('a retired path answers with a free 400, not a payment quote', async () => 
     const body = await res.json();
     assert.strictEqual(res.status, 400, `${p} returned ${res.status}`);
     assert.strictEqual(res.headers.get('payment-required'), null, `${p} sent a payment quote`);
+    assert.strictEqual(body.error.code, 'ROUTE_RETIRED');
     assert.strictEqual(body.error.charged, false);
   }
+});
+
+test('a retired series cannot be bought by raw FRED ID through the generic route', async () => {
+  // Control: the sandbox does quote a price for a valid, unrestricted series.
+  const control = await fetch(`${base}/v1/fred/UNRATE`);
+  assert.strictEqual(control.status, 402);
+  assert.ok(control.headers.get('payment-required'));
+
+  const ids = [...RETIRED_SERIES, ...RETIRED_SERIES.map((id) => id.toLowerCase()), 'BAMLC0A0CM'];
+  for (const id of ids) {
+    const res = await fetch(`${base}/v1/fred/${id}`);
+    const body = await res.json();
+    assert.strictEqual(res.status, 400, `${id} returned ${res.status}`);
+    assert.strictEqual(res.headers.get('payment-required'), null, `${id} sent a payment quote`);
+    assert.strictEqual(body.error.code, 'SERIES_NOT_LICENSED');
+    assert.strictEqual(body.error.charged, false);
+  }
+});
+
+test('any series whose FRED notes carry a copyright notice is refused before the quote', async () => {
+  const res = await fetch(`${base}/v1/fred/SP500`);
+  const body = await res.json();
+  assert.strictEqual(res.status, 400);
+  assert.strictEqual(res.headers.get('payment-required'), null);
+  assert.strictEqual(body.error.code, 'SERIES_NOT_LICENSED');
+  assert.strictEqual(body.error.charged, false);
+});
+
+test('the landing page does not list a retired route or the old endpoint count', () => {
+  const page = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
+  for (const p of RETIRED_PATHS) assert.ok(!page.includes(`${p}<`), `${p} is still on the landing page`);
+  assert.ok(!/\b78\b/.test(page), 'landing page still says 78');
+  assert.ok(!/\bvix\b/i.test(page), 'landing page still mentions VIX');
 });
 
 test('macro snapshot and bundle descriptions no longer advertise VIX or sentiment', async () => {

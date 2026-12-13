@@ -8,6 +8,7 @@ const path = require('path');
 require('dotenv').config();
 
 const { getPrice } = require('./pricing');
+const { isRestrictedSeries, isRetiredFredSlug } = require('./restricted-series');
 const { getCatalog } = require('./catalog');
 const { loadOpenApi, buildBazaarIndex } = require('./bazaar-discovery');
 const { preValidateTreasuryHistorical } = require('./treasury-historical-validate');
@@ -394,8 +395,15 @@ const BAZAAR_SCHEMAS = {
             example: {
               type: 'object',
               properties: {
-                timestamp: { type: 'string' },
-                indicators: { type: 'object' }
+                data: {
+                  type: 'object',
+                  properties: {
+                    snapshot_date: { type: 'string' },
+                    source: { type: 'string' },
+                    indicators: { type: 'object' },
+                    deterministic: { type: 'boolean' }
+                  }
+                }
               }
             }
           },
@@ -1828,7 +1836,10 @@ async function isValidFredSeries(seriesId) {
       timeout: 5000
     }));
     const valid = resp.status === 200 && Array.isArray(resp.data.seriess) && resp.data.seriess.length > 0;
-    seriesValidationCache.set(seriesId, { valid, expires: now + (valid ? SERIES_CACHE_TTL.valid : SERIES_CACHE_TTL.invalid) });
+    // FRED marks third-party copyrighted series with the word "Copyright" in
+    // the series notes (https://fred.stlouisfed.org/legal/). Those are not sold.
+    const copyrighted = valid && /copyright/i.test(String(resp.data.seriess[0].notes || ''));
+    seriesValidationCache.set(seriesId, { valid, copyrighted, expires: now + (valid ? SERIES_CACHE_TTL.valid : SERIES_CACHE_TTL.invalid) });
     return valid;
   } catch (err) {
     if (err.response && err.response.status === 400) {
@@ -1851,12 +1862,45 @@ async function fredSeriesGuard(req, res, next) {
     // Template placeholders ({series_id}, %7B...%7D, <id>) are crawler probes,
     // not buyer typos -> let them through to the 402 paywall untouched.
     if (/[%{}<>]/.test(raw)) return next();
+    // Retired named routes and third-party copyrighted series are refused here,
+    // before the 402, so nothing can be charged for them and FRED is not called.
+    if (isRetiredFredSlug(raw)) {
+      return res.status(400).json({
+        error: {
+          code: 'ROUTE_RETIRED',
+          message: `/v1/fred/${raw.toLowerCase()} was retired and is no longer served. No payment was requested. The current catalog is at /meta.json`,
+          series_id: raw.toLowerCase(),
+          charged: false
+        }
+      });
+    }
+    if (isRestrictedSeries(raw)) {
+      return res.status(400).json({
+        error: {
+          code: 'SERIES_NOT_LICENSED',
+          message: `FRED series "${raw.toUpperCase()}" is third-party copyrighted and is not served by Mercury402. No payment was requested.`,
+          series_id: raw.toUpperCase(),
+          charged: false
+        }
+      });
+    }
     req.params.series_id = raw.toUpperCase(); // FRED ids are case-insensitive upstream
     if (!(await isValidFredSeries(req.params.series_id))) {
       return res.status(400).json({
         error: {
           code: 'INVALID_SERIES',
           message: `Unknown FRED series "${req.params.series_id}". No payment was requested. Browse valid series ids at https://fred.stlouisfed.org/`,
+          series_id: req.params.series_id,
+          charged: false
+        }
+      });
+    }
+    const checked = seriesValidationCache.get(req.params.series_id);
+    if (checked && checked.copyrighted) {
+      return res.status(400).json({
+        error: {
+          code: 'SERIES_NOT_LICENSED',
+          message: `FRED series "${req.params.series_id}" is third-party copyrighted and is not served by Mercury402. No payment was requested.`,
           series_id: req.params.series_id,
           charged: false
         }

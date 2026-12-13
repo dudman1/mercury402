@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mercury402 — Financial Intelligence for Autonomous Agents</title>
-<meta name="description" content="78 live pay-per-call financial data APIs for AI agents. Treasury, FRED, forex, spreads, breakeven inflation, macro bundles, and composite dashboards. USDC on Base.">
+<meta name="description" content="68 live pay-per-call financial data APIs for AI agents. Treasury, FRED, forex, spreads, breakeven inflation, macro bundles, and composite dashboards. USDC on Base.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -189,7 +189,7 @@
 <div class="hero">
   <div class="container">
     <div class="live-badge"><span class="live-dot"></span>Live on Base Mainnet</div>
-    <h1>78 live endpoints<br>for <em>autonomous agents</em></h1>
+    <h1>68 live endpoints<br>for <em>autonomous agents</em></h1>
     <p class="hero-sub">Treasury curves, 53 FRED series endpoints, forex, yield spreads, breakeven inflation, macro bundles, recession probability, and composite dashboards. Pay per call with USDC on Base. No API keys. No subscriptions. No accounts.</p>
     <div class="hero-actions">
       <a href="https://api.mercury402.com/docs" class="btn-primary">API Quickstart →</a>
@@ -208,7 +208,7 @@
 <div class="stats-bar" id="stats">
   <div class="container">
     <div class="stats-grid">
-      <div class="stat"><div class="stat-value"><em>78</em></div><div class="stat-label">Live Endpoints</div></div>
+      <div class="stat"><div class="stat-value"><em>68</em></div><div class="stat-label">Live Endpoints</div></div>
       <div class="stat"><div class="stat-value"><em>$0.05</em></div><div class="stat-label">Base Price Per Call</div></div>
       <div class="stat"><div class="stat-value">USDC</div><div class="stat-label">Paid On Base</div></div>
       <div class="stat"><div class="stat-value"><em>0</em></div><div class="stat-label">API Keys Or Accounts</div></div>
@@ -219,7 +219,7 @@
   <div class="container">
     <div class="section-eyebrow">Use with Claude</div>
     <h2 class="section-title">Mercury402 as an<br><em>MCP server.</em></h2>
-    <p class="section-desc">Give Claude and other MCP clients direct access to all 78 endpoints. One command with Node.js 20.10+, no account.</p>
+    <p class="section-desc">Give Claude and other MCP clients direct access to all 68 endpoints. One command with Node.js 20.10+, no account.</p>
     <div class="quickstart mcp-install">
       <div class="qs-code">
         <span class="qs-prompt">$</span>
@@ -263,11 +263,11 @@
 <section id="how-it-works">
   <div class="container">
     <div class="section-eyebrow">How it works</div>
-    <h2 class="section-title">One call. One payment.<br><em>78 routes live.</em></h2>
+    <h2 class="section-title">One call. One payment.<br><em>68 routes live.</em></h2>
     <p class="section-desc">Mercury402 implements the x402 payment protocol for deterministic financial data: one request, one quoted price, one USDC payment on Base, one signed JSON response.</p>
     <div class="how-grid">
       <div class="steps-list">
-        <div class="step-item"><span class="step-num">01</span><div class="step-content"><h4>Discover 78 endpoints</h4><p>Treasury, FRED, forex, spreads, breakeven inflation, macro intelligence, and composite dashboards are exposed as direct HTTP routes.</p></div></div>
+        <div class="step-item"><span class="step-num">01</span><div class="step-content"><h4>Discover 68 endpoints</h4><p>Treasury, FRED, forex, spreads, breakeven inflation, macro intelligence, and composite dashboards are exposed as direct HTTP routes.</p></div></div>
         <div class="step-item"><span class="step-num">02</span><div class="step-content"><h4>Receive 402 Payment Required</h4><p>Your client gets a precise payment descriptor for the requested route, including the exact price and Base USDC settlement details.</p></div></div>
         <div class="step-item"><span class="step-num">03</span><div class="step-content"><h4>Pay with USDC on Base</h4><p>Your agent submits the x402 payment and Mercury verifies settlement before serving data. No API keys or account provisioning.</p></div></div>
         <div class="step-item"><span class="step-num">04</span><div class="step-content"><h4>Consume deterministic JSON</h4><p>The response includes structured data and provenance so automated strategies, dashboards, and agent workflows stay reproducible.</p></div></div>
@@ -276,7 +276,7 @@
         <div class="flow-line"><span class="flow-tag tag-req">REQUEST</span><span class="flow-code">GET <span>/v1/macro/bundle</span></span></div>
         <div class="flow-line"><span class="flow-tag tag-res">402</span><span class="flow-code">{ "amount": <span class="val">"100000"</span>, "token": <span>"USDC"</span> }</span></div>
         <div class="flow-line"><span class="flow-tag tag-pay">PAYMENT</span><span class="flow-code">x402 settlement → Base L2<br><span class="val">✓ verified on-chain</span></span></div>
-        <div class="flow-line"><span class="flow-tag tag-data">200 OK</span><span class="flow-code">{ "treasury_10y": <span class="val">4.24</span>, "cpi_yoy": <span class="val">3.2</span>,<br>&nbsp;&nbsp;"vix": <span class="val">14.8</span>, "yield_spread_10y_2y": <span class="val">0.30</span> }</span></div>
+        <div class="flow-line"><span class="flow-tag tag-data">200 OK</span><span class="flow-code">{ "treasury_10y": <span class="val">4.24</span>, "cpi_yoy": <span class="val">3.2</span>,<br>&nbsp;&nbsp;"fed_funds": <span class="val">3.88</span>, "yield_spread_10y_2y": <span class="val">0.30</span> }</span></div>
       </div>
     </div>
   </div>
@@ -286,8 +286,8 @@
   <div class="container">
     <div class="endpoints-header">
       <div class="section-eyebrow">Endpoints</div>
-      <h2 class="section-title">78 live endpoints.<br><em>Real financial data.</em></h2>
-      <p class="section-desc">76 data endpoints across 7 core categories: Treasury (4), FRED Series (53), Forex (4), Yield Spreads (5), Breakeven Inflation (4), Macro Intelligence (3), and Composite (3), plus 2 AI endpoints (briefing $0.10, ask $0.15) listed in the API catalog. Pricing is $0.05 base, $0.10 for macro premium endpoints and for FRED multi-observation or date-range requests, $0.40 for inflation and labor composites, and $0.50 for the economic dashboard.</p>
+      <h2 class="section-title">68 live endpoints.<br><em>Real financial data.</em></h2>
+      <p class="section-desc">66 data endpoints across 7 core categories: Treasury (4), FRED Series (43), Forex (4), Yield Spreads (5), Breakeven Inflation (4), Macro Intelligence (3), and Composite (3), plus 2 AI endpoints (briefing $0.10, ask $0.15) listed in the API catalog. Pricing is $0.05 base, $0.10 for macro premium endpoints and for FRED multi-observation or date-range requests, $0.40 for inflation and labor composites, and $0.50 for the economic dashboard.</p>
     </div>
     <div class="endpoint-groups">
       <div>
@@ -333,7 +333,7 @@
       </div>
 
       <div>
-        <div class="endpoint-group-title">FRED Series (53)</div>
+        <div class="endpoint-group-title">FRED Series (43)</div>
         <div class="endpoint-table">
           <div class="endpoint-row">
             <div>
@@ -607,72 +607,9 @@
           </div>
           <div class="endpoint-row">
             <div>
-              <div class="endpoint-name">30-Year Fixed Mortgage</div>
-              <div class="endpoint-path"><strong>GET</strong> /v1/fred/mortgage-30y</div>
-              <div class="endpoint-desc">30-year fixed-rate mortgage average</div>
-            </div>
-            <span class="endpoint-tag">Rates</span>
-            <span class="endpoint-price">$0.05 / call</span>
-          </div>
-          <div class="endpoint-row">
-            <div>
-              <div class="endpoint-name">BBB Corporate Yield</div>
-              <div class="endpoint-path"><strong>GET</strong> /v1/fred/bbb-corporate-yield</div>
-              <div class="endpoint-desc">ICE BofA BBB US Corporate Index Option-Adjusted Yield</div>
-            </div>
-            <span class="endpoint-tag">Rates</span>
-            <span class="endpoint-price">$0.05 / call</span>
-          </div>
-          <div class="endpoint-row">
-            <div>
-              <div class="endpoint-name">High Yield Spread</div>
-              <div class="endpoint-path"><strong>GET</strong> /v1/fred/high-yield-spread</div>
-              <div class="endpoint-desc">ICE BofA US High Yield Index Option-Adjusted Spread</div>
-            </div>
-            <span class="endpoint-tag">Rates</span>
-            <span class="endpoint-price">$0.05 / call</span>
-          </div>
-          <div class="endpoint-row">
-            <div>
-              <div class="endpoint-name">A-Rated Corporate Spread</div>
-              <div class="endpoint-path"><strong>GET</strong> /v1/fred/a-rated-spread</div>
-              <div class="endpoint-desc">ICE BofA Single-A US Corporate Index OAS</div>
-            </div>
-            <span class="endpoint-tag">Rates</span>
-            <span class="endpoint-price">$0.05 / call</span>
-          </div>
-          <div class="endpoint-row">
-            <div>
-              <div class="endpoint-name">U Michigan Consumer Sentiment</div>
-              <div class="endpoint-path"><strong>GET</strong> /v1/fred/consumer-confidence</div>
-              <div class="endpoint-desc">University of Michigan consumer sentiment index</div>
-            </div>
-            <span class="endpoint-tag">Sentiment</span>
-            <span class="endpoint-price">$0.05 / call</span>
-          </div>
-          <div class="endpoint-row">
-            <div>
-              <div class="endpoint-name">Conference Board CI</div>
-              <div class="endpoint-path"><strong>GET</strong> /v1/fred/conference-board-ci</div>
-              <div class="endpoint-desc">Conference Board consumer confidence index (OECD)</div>
-            </div>
-            <span class="endpoint-tag">Sentiment</span>
-            <span class="endpoint-price">$0.05 / call</span>
-          </div>
-          <div class="endpoint-row">
-            <div>
-              <div class="endpoint-name">Inflation Expectations</div>
-              <div class="endpoint-path"><strong>GET</strong> /v1/fred/inflation-expectations</div>
-              <div class="endpoint-desc">University of Michigan 1-year inflation expectations</div>
-            </div>
-            <span class="endpoint-tag">Sentiment</span>
-            <span class="endpoint-price">$0.05 / call</span>
-          </div>
-          <div class="endpoint-row">
-            <div>
-              <div class="endpoint-name">Leading Economic Index</div>
+              <div class="endpoint-name">Leading Index for the United States</div>
               <div class="endpoint-path"><strong>GET</strong> /v1/fred/leading-indicators</div>
-              <div class="endpoint-desc">Conference Board Leading Economic Index for the US</div>
+              <div class="endpoint-desc">Philadelphia Fed leading index for the US (the FRED series ends Feb 2020)</div>
             </div>
             <span class="endpoint-tag">Sentiment</span>
             <span class="endpoint-price">$0.05 / call</span>
@@ -709,24 +646,6 @@
               <div class="endpoint-name">Building Permits</div>
               <div class="endpoint-path"><strong>GET</strong> /v1/fred/building-permits</div>
               <div class="endpoint-desc">New privately-owned housing units authorized (thousands)</div>
-            </div>
-            <span class="endpoint-tag">Housing</span>
-            <span class="endpoint-price">$0.05 / call</span>
-          </div>
-          <div class="endpoint-row">
-            <div>
-              <div class="endpoint-name">Existing Home Sales</div>
-              <div class="endpoint-path"><strong>GET</strong> /v1/fred/existing-home-sales</div>
-              <div class="endpoint-desc">Existing home sales, millions (SAAR)</div>
-            </div>
-            <span class="endpoint-tag">Housing</span>
-            <span class="endpoint-price">$0.05 / call</span>
-          </div>
-          <div class="endpoint-row">
-            <div>
-              <div class="endpoint-name">Case-Shiller Home Price Index</div>
-              <div class="endpoint-path"><strong>GET</strong> /v1/fred/case-shiller</div>
-              <div class="endpoint-desc">S&amp;P/Case-Shiller US National Home Price Index</div>
             </div>
             <span class="endpoint-tag">Housing</span>
             <span class="endpoint-price">$0.05 / call</span>
@@ -799,15 +718,6 @@
               <div class="endpoint-name">Federal Surplus/Deficit</div>
               <div class="endpoint-path"><strong>GET</strong> /v1/fred/federal-deficit</div>
               <div class="endpoint-desc">Federal surplus or deficit, billions</div>
-            </div>
-            <span class="endpoint-tag">Activity</span>
-            <span class="endpoint-price">$0.05 / call</span>
-          </div>
-          <div class="endpoint-row">
-            <div>
-              <div class="endpoint-name">VIX Index</div>
-              <div class="endpoint-path"><strong>GET</strong> /v1/fred/vix</div>
-              <div class="endpoint-desc">CBOE Volatility Index: VIX</div>
             </div>
             <span class="endpoint-tag">Activity</span>
             <span class="endpoint-price">$0.05 / call</span>
@@ -957,7 +867,7 @@
             <div>
               <div class="endpoint-name">Macro Snapshot</div>
               <div class="endpoint-path"><strong>GET</strong> /v1/macro/snapshot/all</div>
-              <div class="endpoint-desc">Single-call macro snapshot for GDP, CPI, rates, yields, VIX, dollar index, and sentiment.</div>
+              <div class="endpoint-desc">Single-call macro snapshot for GDP, CPI, unemployment, fed funds, yields, and the dollar index.</div>
             </div>
             <span class="endpoint-tag">Bundle</span>
             <span class="endpoint-price">$0.05 / call</span>
@@ -966,7 +876,7 @@
             <div>
               <div class="endpoint-name">Macro Bundle</div>
               <div class="endpoint-path"><strong>GET</strong> /v1/macro/bundle</div>
-              <div class="endpoint-desc">Treasury, CPI, GDP, employment, Fed funds, M2, VIX, and trade in one response.</div>
+              <div class="endpoint-desc">Treasury, CPI, GDP, employment, Fed funds, M2, and trade in one response.</div>
             </div>
             <span class="endpoint-tag">Premium</span>
             <span class="endpoint-price">$0.10 / call</span>

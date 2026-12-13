@@ -45,7 +45,7 @@ const FRED_SERIES = {
   '/v1/fred/treasury-30y':              { code: 'DGS30', name: '30-Year Treasury', desc: '30-year Treasury constant maturity rate' },
 
   // ── Sentiment ──
-  '/v1/fred/leading-indicators':        { code: 'USSLIND', name: 'Leading Economic Index', desc: 'Conference Board Leading Economic Index for the US' },
+  '/v1/fred/leading-indicators':        { code: 'USSLIND', name: 'Leading Index for the United States', desc: 'Philadelphia Fed leading index for the US (the FRED series ends Feb 2020)' },
 
   // ── Trade ──
   '/v1/fred/trade-balance':             { code: 'BOPGSTB', name: 'Trade Balance', desc: 'Trade balance: goods and services, millions of USD' },

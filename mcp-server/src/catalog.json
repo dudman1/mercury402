@@ -414,7 +414,7 @@
       "path": "/v1/fred/leading-indicators",
       "method": "GET",
       "category": "fred",
-      "description": "Conference Board Leading Economic Index for the US",
+      "description": "Philadelphia Fed leading index for the US (the FRED series ends Feb 2020)",
       "price_usd": 0.05,
       "price_usdc_atomic": "50000",
       "params": [],

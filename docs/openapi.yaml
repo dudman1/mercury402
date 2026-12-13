@@ -1293,8 +1293,8 @@ paths:
       - x402PaymentSignature: []
   /v1/fred/leading-indicators:
     get:
-      summary: Conference Board Leading Economic Index for the US
-      description: 'Conference Board Leading Economic Index for the US.
+      summary: Philadelphia Fed leading index for the US (the FRED series ends Feb 2020)
+      description: 'Philadelphia Fed leading index for the US (the FRED series ends Feb 2020).
 
 
         **Pricing:** $0.05 USDC per call (x402 on Base).
