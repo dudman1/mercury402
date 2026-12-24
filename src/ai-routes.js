@@ -156,7 +156,7 @@ function registerAiRoutes(app, deps) {
 
   ENDPOINT_META["/v1/ai/briefing"] = {
     price: 0.10,
-    desc: "AI Macro Briefing: analyst narrative written strictly from live FRED data (growth, prices, labor, Fed funds)",
+    desc: "AI Macro Briefing: short US economy briefing on growth, inflation, jobs and the Fed funds rate, written only from live FRED economic data",
     method: "GET",
     type: "ai",
   };

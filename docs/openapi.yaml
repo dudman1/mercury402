@@ -140,10 +140,8 @@ paths:
       - x402PaymentSignature: []
   /v1/ai/briefing:
     get:
-      summary: 'AI Macro Briefing: analyst narrative written strictly from live FRED data (growth, prices,
-        labor, Fed funds)'
-      description: 'AI Macro Briefing: analyst narrative written strictly from live FRED data (growth,
-        prices, labor, Fed funds).
+      summary: 'AI Macro Briefing: short US economy briefing on growth, inflation, jobs and the Fed funds rate, written only from live FRED economic data'
+      description: 'AI Macro Briefing: short US economy briefing on growth, inflation, jobs and the Fed funds rate, written only from live FRED economic data.
 
 
         **Pricing:** $0.10 USDC per call (x402 on Base).
@@ -530,8 +528,8 @@ paths:
           $ref: '#/components/responses/ServiceUnavailable'
   /v1/forex/eur-usd:
     get:
-      summary: Euro area / US dollar exchange rate (DEXUSEU)
-      description: 'Euro area / US dollar exchange rate (DEXUSEU).
+      summary: EUR/USD exchange rate, US dollars per euro (DEXUSEU)
+      description: 'EUR/USD exchange rate, US dollars per euro (DEXUSEU).
 
 
         **Pricing:** $0.01 USDC per call (x402 on Base).
@@ -561,8 +559,8 @@ paths:
       - x402PaymentSignature: []
   /v1/forex/gbp-usd:
     get:
-      summary: US / UK pound exchange rate (DEXUSUK)
-      description: 'US / UK pound exchange rate (DEXUSUK).
+      summary: GBP/USD exchange rate, US dollars per British pound (DEXUSUK)
+      description: 'GBP/USD exchange rate, US dollars per British pound (DEXUSUK).
 
 
         **Pricing:** $0.01 USDC per call (x402 on Base).
@@ -592,8 +590,8 @@ paths:
       - x402PaymentSignature: []
   /v1/forex/usd-cny:
     get:
-      summary: China / US dollar exchange rate (DEXCHUS)
-      description: 'China / US dollar exchange rate (DEXCHUS).
+      summary: USD/CNY exchange rate, Chinese yuan per US dollar (DEXCHUS)
+      description: 'USD/CNY exchange rate, Chinese yuan per US dollar (DEXCHUS).
 
 
         **Pricing:** $0.01 USDC per call (x402 on Base).
@@ -623,8 +621,8 @@ paths:
       - x402PaymentSignature: []
   /v1/forex/usd-jpy:
     get:
-      summary: Japan / US dollar exchange rate (DEXJPUS)
-      description: 'Japan / US dollar exchange rate (DEXJPUS).
+      summary: USD/JPY exchange rate, Japanese yen per US dollar (DEXJPUS)
+      description: 'USD/JPY exchange rate, Japanese yen per US dollar (DEXJPUS).
 
 
         **Pricing:** $0.01 USDC per call (x402 on Base).
@@ -2119,10 +2117,8 @@ paths:
           $ref: '#/components/responses/ServiceUnavailable'
   /v1/macro/bundle:
     get:
-      summary: 'Macro Bundle: Treasury + CPI + GDP + Employment + Fed Funds + M2 + Trade (single
-        call)'
-      description: 'Macro Bundle: Treasury + CPI + GDP + Employment + Fed Funds + M2 + Trade (single
-        call).
+      summary: 'Macro Bundle: US economic data in one call. Treasury yields, CPI inflation, GDP, unemployment, payrolls, Fed funds rate, M2 money supply and trade balance'
+      description: 'Macro Bundle: US economic data in one call. Treasury yields, CPI inflation, GDP, unemployment, payrolls, Fed funds rate, M2 money supply and trade balance.
 
 
         **Pricing:** $0.10 USDC per call (x402 on Base).
@@ -2152,8 +2148,8 @@ paths:
       - x402PaymentSignature: []
   /v1/macro/recession-probability:
     get:
-      summary: 'Recession Probability Index: logistic estimate from the 10Y-3M Treasury yield spread, with current unemployment rate'
-      description: 'Recession Probability Index: logistic estimate from the 10Y-3M Treasury yield spread, with current unemployment rate.
+      summary: 'US recession probability 12 months ahead, from the 10-year minus 3-month Treasury yield curve spread (published New York Fed probit model, Estrella and Trubin 2006)'
+      description: 'US recession probability 12 months ahead, from the 10-year minus 3-month Treasury yield curve spread (published New York Fed probit model, Estrella and Trubin 2006).
 
 
         **Pricing:** $0.10 USDC per call (x402 on Base).
@@ -2282,7 +2278,7 @@ paths:
           $ref: '#/components/responses/ServiceUnavailable'
   /v1/treasury/auction-results/recent:
     get:
-      summary: Recent Treasury auction results
+      summary: 'High Quality Market (HQM) corporate bond yields by maturity, 1 to 30 years. A proxy, not Treasury auction results'
       description: 'Returns recent auction results using HQM (High Quality Market Corporate Bond) yields
         as proxy.
 

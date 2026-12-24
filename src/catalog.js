@@ -22,7 +22,7 @@ const BASE_DESCRIPTIONS = {
   '/v1/fred/{series_id}': 'Federal Reserve Economic Data (FRED) series',
   '/v1/treasury/yield-curve/daily-snapshot': 'U.S. Treasury yield curve (FRED-sourced, 11 maturities)',
   '/v1/treasury/yield-curve/historical': 'Historical yield curve data (max 90-day range)',
-  '/v1/treasury/auction-results/recent': 'Recent Treasury auction results',
+  '/v1/treasury/auction-results/recent': 'High Quality Market (HQM) corporate bond yields by maturity, 1 to 30 years. A proxy, not Treasury auction results',
   '/v1/treasury/tips-rates/current': 'Current TIPS rates (5, 7, 10, 20, 30-year)',
   '/v1/macro/snapshot/all': 'Complete macro snapshot: GDP, CPI, UNRATE, fed funds, yields, dollar index',
   '/v1/composite/economic-dashboard': 'Economic overview: GDP, CPI, and Unemployment in one call',

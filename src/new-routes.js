@@ -6,6 +6,9 @@
 // FRED SERIES DEFINITIONS (40+ endpoints)
 // ============================================================
 
+const { LOOKBACK, isReported, latestCommon, yearOverYear } = require('./fred-latest');
+const { CITATION, bondEquivalent, recessionProbabilityPct, riskLevel } = require('./recession-model');
+
 const FRED_SERIES = {
   // ── Prices ──
   '/v1/fred/cpi':                       { code: 'CPIAUCSL', name: 'Consumer Price Index (CPI)', desc: 'Consumer Price Index for All Urban Consumers (CPIAUCSL)' },
@@ -71,10 +74,10 @@ const FRED_SERIES = {
 // ============================================================
 
 const FOREX_SERIES = {
-  '/v1/forex/eur-usd':  { code: 'DEXUSEU', name: 'EUR/USD', desc: 'Euro area / US dollar exchange rate (DEXUSEU)', invert: true },
-  '/v1/forex/gbp-usd':  { code: 'DEXUSUK', name: 'GBP/USD', desc: 'US / UK pound exchange rate (DEXUSUK)', invert: true },
-  '/v1/forex/usd-jpy':  { code: 'DEXJPUS', name: 'USD/JPY', desc: 'Japan / US dollar exchange rate (DEXJPUS)', invert: false },
-  '/v1/forex/usd-cny':  { code: 'DEXCHUS', name: 'USD/CNY', desc: 'China / US dollar exchange rate (DEXCHUS)', invert: false },
+  '/v1/forex/eur-usd':  { code: 'DEXUSEU', name: 'EUR/USD', desc: 'EUR/USD exchange rate, US dollars per euro (DEXUSEU)' },
+  '/v1/forex/gbp-usd':  { code: 'DEXUSUK', name: 'GBP/USD', desc: 'GBP/USD exchange rate, US dollars per British pound (DEXUSUK)' },
+  '/v1/forex/usd-jpy':  { code: 'DEXJPUS', name: 'USD/JPY', desc: 'USD/JPY exchange rate, Japanese yen per US dollar (DEXJPUS)' },
+  '/v1/forex/usd-cny':  { code: 'DEXCHUS', name: 'USD/CNY', desc: 'USD/CNY exchange rate, Chinese yuan per US dollar (DEXCHUS)' },
 };
 
 // ============================================================
@@ -130,7 +133,7 @@ function buildEndpointMeta() {
 
   // Forex cross-rates
   for (const [path, def] of Object.entries(FOREX_SERIES)) {
-    meta[path] = { price: 0.01, desc: def.desc, method: 'GET', type: 'forex', seriesId: def.code, invert: def.invert };
+    meta[path] = { price: 0.01, desc: def.desc, method: 'GET', type: 'forex', seriesId: def.code };
   }
 
   // Yield curve spreads
@@ -145,24 +148,15 @@ function buildEndpointMeta() {
 
   // Premium endpoints
   meta['/v1/macro/bundle'] = {
-    price: 0.10, desc: 'Macro Bundle: Treasury + CPI + GDP + Employment + Fed Funds + M2 + Trade (single call)',
+    price: 0.10, desc: 'Macro Bundle: US economic data in one call. Treasury yields, CPI inflation, GDP, unemployment, payrolls, Fed funds rate, M2 money supply and trade balance',
     method: 'GET', type: 'bundle'
   };
   meta['/v1/macro/recession-probability'] = {
-    price: 0.10, desc: 'Recession Probability Index: logistic estimate from the 10Y-3M Treasury yield spread, with current unemployment rate',
+    price: 0.10, desc: 'US recession probability 12 months ahead, from the 10-year minus 3-month Treasury yield curve spread (published New York Fed probit model, Estrella and Trubin 2006)',
     method: 'GET', type: 'recession'
   };
 
   return meta;
-}
-
-// Simplified logistic recession model on the 10Y-3M Treasury spread (percentage
-// points). The spread coefficient is negative: an inverted curve (spread < 0)
-// must raise the probability and a steep curve must lower it.
-function recessionProbabilityPct(spread10y3m) {
-  const a = -1.65;
-  const b = -1.20;
-  return parseFloat((100 / (1 + Math.exp(-(a + b * spread10y3m)))).toFixed(1));
 }
 
 // ============================================================
@@ -187,21 +181,15 @@ function registerNewRoutes(app, deps) {
   // ── Helper: fetch latest value for a FRED series ──
   async function fetchLatestFred(seriesId) {
     const result = await fetchFredData(seriesId, { sort_order: 'desc', limit: 1 });
-    if (!result.observations || result.observations.length === 0) return null;
-    const obs = result.observations[0];
+    const obs = (result.observations || []).find(isReported);
+    if (!obs) return null;
     return { date: obs.date, value: parseFloat(obs.value), seriesId };
   }
 
-  // ── Helper: fetch latest N values for YoY calculations ──
-  async function fetchFredRange(seriesId, months = 13) {
-    const endDate = new Date();
-    const startDate = new Date();
-    startDate.setMonth(startDate.getMonth() - months);
-    const result = await fetchFredData(seriesId, {
-      observation_start: startDate.toISOString().split('T')[0],
-      observation_end: endDate.toISOString().split('T')[0]
-    });
-    return result.observations || [];
+  // ── Helper: latest date reported by both series ──
+  async function fetchLatestCommon(seriesA, seriesB) {
+    const [a, b] = await Promise.all([seriesA, seriesB].map((id) => fetchFredData(id, { sort_order: 'desc', limit: LOOKBACK })));
+    return latestCommon(a.observations, b.observations);
   }
 
   // ── Helper: standard error handler ──
@@ -274,19 +262,11 @@ function registerNewRoutes(app, deps) {
         const data = await fetchLatestFred(meta.code);
         if (!data) return res.status(404).json({ error: { code: 'NO_DATA_FOUND', message: `No data for ${meta.name}` } });
 
-        let value = data.value;
-        let displayRate = value;
-
-        // FRED DEX series: DEXUSEU = USD per EUR, DEXUSUK = USD per GBP
-        // We report the named pair directly
-        if (meta.invert && value !== 0) {
-          displayRate = 1 / value;
-        }
-
+        // FRED already quotes each series in the named pair's direction
         const responseData = {
           pair: meta.name,
           date: data.date,
-          rate: parseFloat(displayRate.toFixed(6)),
+          rate: data.value,
           source_fred_series: meta.code,
           source: 'FRED'
         };
@@ -309,23 +289,18 @@ function registerNewRoutes(app, deps) {
         const cacheKey = getCacheKey(`spread:${meta.a}-${meta.b}`, {});
         if (tryCache(res, cacheKey)) return;
 
-        const [dataA, dataB] = await Promise.all([
-          fetchLatestFred(meta.a),
-          fetchLatestFred(meta.b)
-        ]);
-
-        if (!dataA || !dataB) {
+        const pair = await fetchLatestCommon(meta.a, meta.b);
+        if (!pair) {
           return res.status(404).json({ error: { code: 'NO_DATA_FOUND', message: `Insufficient data for ${meta.name}` } });
         }
 
-        const spread = parseFloat((dataA.value - dataB.value).toFixed(3));
         const responseData = {
           name: meta.name,
-          date: Math.max(dataA.date, dataB.date),
-          spread_pct: spread,
+          date: pair.date,
+          spread_pct: parseFloat((pair.a - pair.b).toFixed(3)),
           components: {
-            series_a: { series_id: meta.a, name: `${meta.a} yield`, value: dataA.value, date: dataA.date },
-            series_b: { series_id: meta.b, name: `${meta.b} yield`, value: dataB.value, date: dataB.date },
+            series_a: { series_id: meta.a, name: `${meta.a} yield`, value: pair.a, date: pair.date },
+            series_b: { series_id: meta.b, name: `${meta.b} yield`, value: pair.b, date: pair.date },
           },
           source: 'FRED'
         };
@@ -394,18 +369,10 @@ function registerNewRoutes(app, deps) {
         const d = dataBySeries[series.code];
         if (d) {
           if (series.transform === 'yoy_change') {
-            // Compute YoY from CPI data
-            const range = await fetchFredRange(series.code, 13).catch(() => []);
-            if (range.length >= 2) {
-              const latest = parseFloat(range[range.length - 1].value);
-              const yearAgo = parseFloat(range[0].value);
-              indicators[key] = {
-                name: series.name,
-                value: parseFloat(((latest - yearAgo) / yearAgo * 100).toFixed(2)),
-                unit: 'percent_yoy',
-                date: d.date
-              };
-            }
+            // Same month a year earlier; 14 rows covers it
+            const history = await fetchFredData(series.code, { sort_order: 'desc', limit: 14 }).catch(() => ({}));
+            const yoy = yearOverYear(history.observations);
+            if (yoy) indicators[key] = { name: series.name, value: yoy.value, unit: 'percent_yoy', date: yoy.date };
           } else {
             indicators[key] = {
               name: series.name,
@@ -450,39 +417,35 @@ function registerNewRoutes(app, deps) {
       const cacheKey = getCacheKey('macro:recession', {});
       if (tryCache(res, cacheKey)) return;
 
-      // Fetch components: 10Y yield, 3M yield, unemployment rate
-      const [y10y, y3m, unemployment] = await Promise.all([
-        fetchLatestFred('DGS10'),
-        fetchLatestFred('DGS3MO'),
+      // Model inputs are monthly averages; unemployment is context only
+      const [rates, unemployment] = await Promise.all([
+        fetchLatestCommon('GS10', 'TB3MS'),
         fetchLatestFred('UNRATE')
       ]);
 
-      if (!y10y || !y3m || !unemployment) {
+      if (!rates || !unemployment) {
         return res.status(404).json({ error: { code: 'NO_DATA_FOUND', message: 'Insufficient data for recession probability' } });
       }
 
-      // Yield curve spread (negative = inverted = recession signal)
-      const spread10y3m = y10y.value - y3m.value;
-
+      const treasury3m = bondEquivalent(rates.b);
+      const spread10y3m = rates.a - treasury3m;
       const probabilityPct = recessionProbabilityPct(spread10y3m);
-
-      // Risk level
-      let riskLevel = 'low';
-      if (probabilityPct >= 60) riskLevel = 'high';
-      else if (probabilityPct >= 30) riskLevel = 'moderate';
 
       const responseData = {
         probability_pct: probabilityPct,
-        risk_level: riskLevel,
+        risk_level: riskLevel(probabilityPct),
+        horizon_months: 12,
+        data_month: rates.date.slice(0, 7),
         components: {
           spread_10y_3m_pct: parseFloat(spread10y3m.toFixed(3)),
-          treasury_10y_pct: y10y.value,
-          treasury_3m_pct: y3m.value,
+          treasury_10y_pct: rates.a,
+          treasury_3m_pct: parseFloat(treasury3m.toFixed(3)),
           unemployment_pct: unemployment.value
         },
-        model: 'logistic_yield_curve_v1',
+        model: 'estrella_trubin_2006_probit',
+        model_source: CITATION,
         source: 'FRED',
-        note: 'Simplified logistic model. Inverted yield curve (negative spread) increases probability. Not investment advice.'
+        note: 'Probability of a US recession 12 months after data_month. Uses only the 10Y-3M spread; unemployment is context, not an input. risk_level cut-offs (30, 60) are set by Mercury402. Not affiliated with or endorsed by the New York Fed. Not investment advice.'
       };
       const provenance = generateProvenance(responseData, 'recession-probability', {});
       const response = { data: responseData, provenance };
@@ -499,4 +462,4 @@ function registerNewRoutes(app, deps) {
   return ENDPOINT_META;
 }
 
-module.exports = { recessionProbabilityPct, registerNewRoutes, FRED_SERIES, FOREX_SERIES, SPREAD_ENDPOINTS, BREAKEVEN_ENDPOINTS, BUNDLE_SERIES, buildEndpointMeta };
+module.exports = { registerNewRoutes, FRED_SERIES, FOREX_SERIES, SPREAD_ENDPOINTS, BREAKEVEN_ENDPOINTS, BUNDLE_SERIES, buildEndpointMeta };

@@ -11,6 +11,7 @@ const { getPrice } = require('./pricing');
 const { isRestrictedSeries, isRetiredFredSlug } = require('./restricted-series');
 const { getCatalog } = require('./catalog');
 const { loadOpenApi, buildBazaarIndex } = require('./bazaar-discovery');
+const { isLatestQuery, widenLatestQuery, keepLatestReported } = require('./fred-latest');
 const { preValidateTreasuryHistorical } = require('./treasury-historical-validate');
 const { paymentHeaderOf, bearerTokenOf } = require('./x402-headers');
 const { errorHandler, installProcessGuards } = require('./error-guards');
@@ -1130,7 +1131,7 @@ const ENDPOINT_DESCRIPTIONS = {
   '/v1/composite/labor-market': 'Labor market health: Unemployment, Jobless Claims, Nonfarm Payrolls',
   '/v1/macro/snapshot/all': 'Complete macro snapshot: GDP, CPI, UNRATE, fed funds, yields, dollar index',
   '/v1/treasury/yield-curve/historical': 'Historical yield curve data (max 90-day range)',
-  '/v1/treasury/auction-results/recent': 'Recent Treasury auction results',
+  '/v1/treasury/auction-results/recent': 'High Quality Market (HQM) corporate bond yields by maturity, 1 to 30 years. A proxy, not Treasury auction results',
   '/v1/treasury/tips-rates/current': 'Current TIPS rates (5, 7, 10, 20, 30-year)'
 };
 
@@ -1949,17 +1950,20 @@ async function fetchFredData(seriesId, params) {
     api_key: FRED_API_KEY,
     series_id: seriesId,
     file_type: 'json',
-    ...params
+    ...widenLatestQuery(params)
   };
 
   try {
     // Apply concurrency limit
     const response = await fredLimit.run(() => axios.get(fredUrl, { params: query }));
     
+    // Latest-value requests skip FRED's "." rows (market holidays)
+    const data = isLatestQuery(params) ? keepLatestReported(response.data) : response.data;
+
     // Cache successful response
-    setCache(cacheKey, response.data, CACHE_TTL.FRED);
+    setCache(cacheKey, data, CACHE_TTL.FRED);
     
-    return { ...response.data, _cacheAge: 0, _cacheHit: false };
+    return { ...data, _cacheAge: 0, _cacheHit: false };
   } catch (error) {
     // Graceful degradation: serve stale cache on error
     if ((error.response?.status === 429 || error.response?.status === 503) && cached) {
@@ -3272,7 +3276,7 @@ AgentCash handles x402 payment automatically. Payments settle on success only (n
 
 ### GET /v1/treasury/auction-results/recent
 **Price:** $0.01
-**Description:** Recent U.S. Treasury auction results
+**Description:** High Quality Market (HQM) corporate bond yields by maturity, 1 to 30 years. A proxy, not Treasury auction results
 **Example:** \`mcp__agentcash__fetch("https://api.mercury402.com/v1/treasury/auction-results/recent", method="GET")\`
 
 ### GET /v1/treasury/tips-rates/current
