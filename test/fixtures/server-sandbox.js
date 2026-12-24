@@ -15,7 +15,8 @@
 //   MERCURY_TEST_UPSTREAM_DELAY_MS delays every stubbed upstream answer.
 // - With MERCURY_TEST_AI_STUB=1, global fetch answers the OpenRouter chat
 //   completions URL with a canned completion (logged the same way) so the
-//   /v1/ai/* handlers can answer 200. Everything else goes to the real fetch.
+//   /v1/ai/* handlers can answer 200. MERCURY_TEST_AI_REPLIES, a JSON list of
+//   [finish_reason, content], scripts the answers; the last one repeats. Everything else goes to the real fetch.
 //   No network, no payments.
 const SANDBOX = process.env.MERCURY_TEST_SANDBOX_DIR;
 if (!SANDBOX) return;
@@ -66,13 +67,15 @@ axios.post = async (url) => {
 
 if (process.env.MERCURY_TEST_AI_STUB) {
   const realFetch = globalThis.fetch;
+  const replies = JSON.parse(process.env.MERCURY_TEST_AI_REPLIES || '[["stop","Sandbox answer: UNRATE was 4.1 on 2026-01-01."]]');
   globalThis.fetch = async (url, init) => {
     if (String(url) !== OPENROUTER_URL) return realFetch(url, init);
     console.log(`SANDBOX_UPSTREAM_CALL ${url}`);
     await upstreamDelay();
+    const [finish, content] = replies.length > 1 ? replies.shift() : replies[0];
     const body = JSON.stringify({
       model: 'sandbox/model',
-      choices: [{ message: { content: 'Sandbox answer: UNRATE was 4.1 on 2026-01-01.' }, finish_reason: 'stop' }],
+      choices: [{ message: { content }, finish_reason: finish }],
       usage: null,
     });
     return new Response(body, { status: 200, headers: { 'content-type': 'application/json' } });

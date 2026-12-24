@@ -25,14 +25,14 @@ const BRIEFING_PATHS = [
 // model guessed (it called nominal GDP "real, chained 2017 dollars").
 const UNITS = {
   "/v1/fred/gdp": "nominal GDP, not adjusted for inflation; billions of dollars, seasonally adjusted annual rate; quarterly, dated by the quarter's first day",
-  "/v1/fred/cpi": "price index level, 1982-1984 = 100, seasonally adjusted; monthly. A change in the index is not a year-over-year inflation rate",
+  "/v1/fred/cpi": "price index level, 1982-1984 = 100, seasonally adjusted; monthly. Year-over-year inflation is the percent change from the same month one year earlier; a one-month change is not that",
   "/v1/fred/unemployment-rate": "percent, seasonally adjusted; monthly",
   "/v1/fred/nonfarm-payrolls": "thousands of jobs, seasonally adjusted; monthly",
   "/v1/fred/initial-claims": "number of claims, seasonally adjusted; weekly",
   "/v1/fred/fed-funds-rate": "percent, monthly average",
 };
 
-const UNIT_RULE = "Describe each figure only as its `units` text does. If that text gives no unit, give the number and do not name one. Never call a figure real or inflation-adjusted unless `units` says so.";
+const UNIT_RULE = "Describe each figure only as its `units` text does. If that text gives no unit, give the number and do not name one. Never call a figure real or inflation-adjusted unless `units` says so. Do not annualize a change.";
 
 const DEFAULT_ASK_PATHS = ["/v1/fred/cpi", "/v1/fred/unemployment-rate", "/v1/fred/fed-funds-rate", "/v1/fred/gdp"];
 
@@ -60,6 +60,7 @@ async function callModel(messages, opts = {}) {
         messages,
         temperature: opts.temperature ?? 0.3,
         max_tokens: opts.max_tokens ?? 3000,
+        ...(opts.reasoning ? { reasoning: opts.reasoning } : {}),
       }),
       signal: ctrl.signal,
     });
@@ -71,11 +72,13 @@ async function callModel(messages, opts = {}) {
     const msg = json && json.choices && json.choices[0] && json.choices[0].message;
     const content = msg && msg.content;
     const finish = json && json.choices && json.choices[0] ? json.choices[0].finish_reason : "unknown";
-    if (!content && finish === "length" && !opts._retried) {
-      // Reasoning model burned the whole budget on hidden thinking — retry once at 2x
+    if (finish === "length" && !opts._retried) {
+      // Ran out of room, with or without some text: retry once at 2x
       return callModel(messages, { ...opts, _retried: true, max_tokens: (opts.max_tokens || 3000) * 2 });
     }
     if (!content) throw aiError(`Empty AI response (finish_reason=${finish})`, 502);
+    // Never sell (or cache) an answer the model did not finish; a 502 is not charged
+    if (finish !== "stop") throw aiError(`Incomplete AI response (finish_reason=${finish})`, 502);
     return { content, model: (json.model) || AI_MODEL, usage: json.usage || null };
   } catch (err) {
     if (err.name === "AbortError") throw aiError("Inference timed out", 504);
@@ -121,7 +124,7 @@ function registerAiRoutes(app, deps) {
       const result = await callModel([
         { role: "system", content: "You are a macro analyst writing for Mercury402 paying customers. Use ONLY the JSON data provided. No external knowledge. Do not speculate beyond what the data supports. If a value is null, skip it. " + UNIT_RULE },
         { role: "user", content: `Data:\n${JSON.stringify(inputs)}\n\nWrite a macro briefing: at most 220 words, markdown. Structure: one-line headline; exactly 3 bullets (Growth, Prices, Labor) each citing exact figures and dates; final line starting with "Risk flag:" tied to the data.` },
-      ]);
+      ], { reasoning: { effort: "low" } }); // hidden thinking counts against max_tokens and was cutting briefings off
 
       const responseData = { endpoint: "/v1/ai/briefing", generated_at: new Date().toISOString(), briefing_md: result.content, model: result.model, inputs };
       const provenance = generateProvenance(responseData, "ai/briefing", {});
@@ -145,8 +148,10 @@ function registerAiRoutes(app, deps) {
       if (question.length < 8 || question.length > 500) {
         return res.status(400).json({ error: { code: "BAD_REQUEST", message: "question must be 8-500 characters" } });
       }
-      let paths = Array.isArray(body.series) ? body.series.filter((p) => FRED_SERIES[p]) : DEFAULT_ASK_PATHS;
-      paths = [...new Set(paths)].slice(0, 6);
+      const paths = body.series == null ? DEFAULT_ASK_PATHS : Array.isArray(body.series) ? [...new Set(body.series)] : [];
+      if (paths.length < 1 || paths.length > 6 || !paths.every((p) => typeof p === "string" && Object.hasOwn(FRED_SERIES, p))) {
+        return res.status(400).json({ error: { code: "BAD_REQUEST", message: "series must be 1-6 Mercury402 FRED paths, e.g. [\"/v1/fred/cpi\"]; omit it for the default set" } });
+      }
 
       const datasets = await Promise.all(paths.map(async (p) => {
         const meta = FRED_SERIES[p];
@@ -155,17 +160,25 @@ function registerAiRoutes(app, deps) {
         return { series: p, name: meta.name, units: UNITS[p] || meta.desc, observations: obs };
       }));
 
+      const missing = datasets.filter((d) => d.observations.length === 0).map((d) => d.series);
+      if (missing.length > 0) {
+        return res.status(404).json({ error: { code: "NO_DATA_FOUND", message: `No current data for ${missing.join(", ")}` } });
+      }
+
       const result = await callModel([
         { role: "system", content: "You answer questions for Mercury402 customers using ONLY the provided dataset observations. Answer in 150 words or fewer. Cite specific dates and values for every claim. If the data cannot answer the question, respond with exactly 'INSUFFICIENT_DATA: <what is missing>' and nothing else. " + UNIT_RULE },
         { role: "user", content: `Dataset:\n${JSON.stringify(datasets)}\n\nQuestion: ${question}` },
-      ], { max_tokens: 2400 });
+      ], { max_tokens: 8000 }); // full thinking: on low it sometimes compared the wrong month
 
-      const insufficient = result.content.startsWith("INSUFFICIENT_DATA");
+      // No answer, no charge: only a 2xx is settled
+      if (/^[\s*`'"]*INSUFFICIENT_DATA/.test(result.content)) {
+        return res.status(422).json({ error: { code: "INSUFFICIENT_DATA", message: result.content.replace(/^[\s*`'"]*INSUFFICIENT_DATA[\s*`'":]*/, "").trim() || "The chosen series cannot answer this question" } });
+      }
       const responseData = {
         endpoint: "/v1/ai/ask",
         question,
         answer_md: result.content,
-        insufficient_data: insufficient,
+        insufficient_data: false,
         series_used: datasets.map((d) => ({ series: d.series, points: d.observations.length })),
         model: result.model,
         generated_at: new Date().toISOString(),
