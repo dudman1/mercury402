@@ -149,11 +149,20 @@ function buildEndpointMeta() {
     method: 'GET', type: 'bundle'
   };
   meta['/v1/macro/recession-probability'] = {
-    price: 0.10, desc: 'Recession Probability Index: yield curve spread + unemployment + leading indicators',
+    price: 0.10, desc: 'Recession Probability Index: logistic estimate from the 10Y-3M Treasury yield spread, with current unemployment rate',
     method: 'GET', type: 'recession'
   };
 
   return meta;
+}
+
+// Simplified logistic recession model on the 10Y-3M Treasury spread (percentage
+// points). The spread coefficient is negative: an inverted curve (spread < 0)
+// must raise the probability and a steep curve must lower it.
+function recessionProbabilityPct(spread10y3m) {
+  const a = -1.65;
+  const b = -1.20;
+  return parseFloat((100 / (1 + Math.exp(-(a + b * spread10y3m)))).toFixed(1));
 }
 
 // ============================================================
@@ -455,15 +464,7 @@ function registerNewRoutes(app, deps) {
       // Yield curve spread (negative = inverted = recession signal)
       const spread10y3m = y10y.value - y3m.value;
 
-      // Simplified recession probability model:
-      // Based on NY Fed methodology: when spread < 0, probability increases
-      // Formula: P = 1 / (1 + exp(-(a + b * spread)))
-      // Calibrated coefficients from historical analysis
-      const a = -1.65;
-      const b = 1.20;
-      const exponent = -(a + b * spread10y3m);
-      const rawProb = 1 / (1 + Math.exp(exponent));
-      const probabilityPct = parseFloat((rawProb * 100).toFixed(1));
+      const probabilityPct = recessionProbabilityPct(spread10y3m);
 
       // Risk level
       let riskLevel = 'low';
@@ -498,4 +499,4 @@ function registerNewRoutes(app, deps) {
   return ENDPOINT_META;
 }
 
-module.exports = { registerNewRoutes, FRED_SERIES, FOREX_SERIES, SPREAD_ENDPOINTS, BREAKEVEN_ENDPOINTS, BUNDLE_SERIES, buildEndpointMeta };
+module.exports = { recessionProbabilityPct, registerNewRoutes, FRED_SERIES, FOREX_SERIES, SPREAD_ENDPOINTS, BREAKEVEN_ENDPOINTS, BUNDLE_SERIES, buildEndpointMeta };

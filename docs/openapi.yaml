@@ -2152,8 +2152,8 @@ paths:
       - x402PaymentSignature: []
   /v1/macro/recession-probability:
     get:
-      summary: 'Recession Probability Index: yield curve spread + unemployment + leading indicators'
-      description: 'Recession Probability Index: yield curve spread + unemployment + leading indicators.
+      summary: 'Recession Probability Index: logistic estimate from the 10Y-3M Treasury yield spread, with current unemployment rate'
+      description: 'Recession Probability Index: logistic estimate from the 10Y-3M Treasury yield spread, with current unemployment rate.
 
 
         **Pricing:** $0.10 USDC per call (x402 on Base).

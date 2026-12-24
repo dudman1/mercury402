@@ -633,7 +633,7 @@
       "path": "/v1/macro/recession-probability",
       "method": "GET",
       "category": "macro",
-      "description": "Recession Probability Index: yield curve spread + unemployment + leading indicators",
+      "description": "Recession Probability Index: logistic estimate from the 10Y-3M Treasury yield spread, with current unemployment rate",
       "price_usd": 0.1,
       "price_usdc_atomic": "100000",
       "params": []
