@@ -7,7 +7,7 @@ import type { Config } from './config.js';
 import { createEvmPayer, type Payer } from './payment.js';
 
 export const SERVER_NAME = 'mercury402';
-export const SERVER_VERSION = '0.1.4';
+export const SERVER_VERSION = '0.1.5';
 
 export interface ServerDeps {
   fetch?: FetchFn;

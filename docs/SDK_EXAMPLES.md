@@ -127,8 +127,8 @@ print(f"Signature: {prov['signature']}")
 
 | Endpoint | Price | amount (μUSDC) |
 |----------|-------|----------------|
-| `/v1/fred/{series_id}` | $0.05 | 50000 |
-| `/v1/treasury/yield-curve/daily-snapshot` | $0.05 | 50000 |
+| `/v1/fred/{series_id}` | $0.01 | 10000 |
+| `/v1/treasury/yield-curve/daily-snapshot` | $0.01 | 10000 |
 
 Popular FRED series IDs: `UNRATE`, `GDP`, `CPIAUCSL`, `FEDFUNDS`, `DGS10`.
 

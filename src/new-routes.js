@@ -125,22 +125,22 @@ function buildEndpointMeta() {
 
   // Individual FRED series
   for (const [path, def] of Object.entries(FRED_SERIES)) {
-    meta[path] = { price: 0.05, desc: def.desc, method: 'GET', type: 'fred-series', seriesId: def.code };
+    meta[path] = { price: 0.01, desc: def.desc, method: 'GET', type: 'fred-series', seriesId: def.code };
   }
 
   // Forex cross-rates
   for (const [path, def] of Object.entries(FOREX_SERIES)) {
-    meta[path] = { price: 0.05, desc: def.desc, method: 'GET', type: 'forex', seriesId: def.code, invert: def.invert };
+    meta[path] = { price: 0.01, desc: def.desc, method: 'GET', type: 'forex', seriesId: def.code, invert: def.invert };
   }
 
   // Yield curve spreads
   for (const [path, def] of Object.entries(SPREAD_ENDPOINTS)) {
-    meta[path] = { price: 0.05, desc: def.desc, method: 'GET', type: 'spread', seriesA: def.a, seriesB: def.b };
+    meta[path] = { price: 0.01, desc: def.desc, method: 'GET', type: 'spread', seriesA: def.a, seriesB: def.b };
   }
 
   // Breakeven inflation
   for (const [path, def] of Object.entries(BREAKEVEN_ENDPOINTS)) {
-    meta[path] = { price: 0.05, desc: def.desc, method: 'GET', type: 'breakeven', seriesId: def.code };
+    meta[path] = { price: 0.01, desc: def.desc, method: 'GET', type: 'breakeven', seriesId: def.code };
   }
 
   // Premium endpoints

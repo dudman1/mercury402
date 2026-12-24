@@ -167,6 +167,18 @@ paths:
             application/json:
               schema:
                 type: object
+              example:
+                data:
+                  endpoint: /v1/ai/briefing
+                  generated_at: '2026-01-01T00:00:00.000Z'
+                  briefing_md: "One-line headline\n- Growth: latest GDP reading with date\n- Prices: latest inflation reading with date\n- Labor: latest jobs reading with date\nRisk flag: the main risk in the data"
+                  inputs:
+                  - series: /v1/fred/cpi
+                    name: Consumer Price Index
+                provenance:
+                  source: Federal Reserve Economic Data (FRED)
+                  fetched_at: '2026-01-01T00:00:00.000Z'
+                  signature: 0x...
         '402':
           description: Payment Required — x402 challenge
       security:
@@ -177,7 +189,7 @@ paths:
       description: '10-year breakeven inflation rate (TIPS).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -186,7 +198,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -208,7 +220,7 @@ paths:
       description: '2-year breakeven inflation rate (TIPS).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -217,7 +229,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -239,7 +251,7 @@ paths:
       description: '5-year breakeven inflation rate (TIPS).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -248,7 +260,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -270,7 +282,7 @@ paths:
       description: '5-year, 5-year forward inflation expectation rate.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -279,7 +291,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -522,7 +534,7 @@ paths:
       description: 'Euro area / US dollar exchange rate (DEXUSEU).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -531,7 +543,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -553,7 +565,7 @@ paths:
       description: 'US / UK pound exchange rate (DEXUSUK).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -562,7 +574,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -584,7 +596,7 @@ paths:
       description: 'China / US dollar exchange rate (DEXCHUS).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -593,7 +605,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -615,7 +627,7 @@ paths:
       description: 'Japan / US dollar exchange rate (DEXJPUS).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -624,7 +636,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -646,7 +658,7 @@ paths:
       description: 'Average hourly earnings of all employees, total private.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -655,7 +667,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -677,7 +689,7 @@ paths:
       description: 'New privately-owned housing units authorized (thousands).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -686,7 +698,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -708,7 +720,7 @@ paths:
       description: 'Continued claims, weekly.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -717,7 +729,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -739,7 +751,7 @@ paths:
       description: 'Corporate profits after tax.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -748,7 +760,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -770,7 +782,7 @@ paths:
       description: 'Consumer Price Index for All Urban Consumers (CPIAUCSL).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -779,7 +791,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -801,7 +813,7 @@ paths:
       description: 'Core CPI (excl. food & energy, CPILFESL).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -810,7 +822,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -832,7 +844,7 @@ paths:
       description: 'Current account balance, billions of USD.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -841,7 +853,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -863,7 +875,7 @@ paths:
       description: 'Effective federal funds rate.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -872,7 +884,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -894,7 +906,7 @@ paths:
       description: 'Federal funds target rate, upper bound.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -903,7 +915,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -925,7 +937,7 @@ paths:
       description: 'Federal debt as percent of GDP.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -934,7 +946,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -956,7 +968,7 @@ paths:
       description: 'Federal surplus or deficit, billions.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -965,7 +977,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -987,7 +999,7 @@ paths:
       description: 'Real GDI.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -996,7 +1008,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1018,7 +1030,7 @@ paths:
       description: 'Real GDP, billions of chained 2017 dollars.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1027,7 +1039,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1049,7 +1061,7 @@ paths:
       description: 'Gross domestic product: implicit price deflator.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1058,7 +1070,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1080,7 +1092,7 @@ paths:
       description: 'Real GDP percent change, annualized.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1089,7 +1101,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1111,7 +1123,7 @@ paths:
       description: 'Homeownership rate for the US.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1120,7 +1132,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1142,7 +1154,7 @@ paths:
       description: 'New privately-owned housing units started (thousands).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1151,7 +1163,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1173,7 +1185,7 @@ paths:
       description: 'Industrial production: total index.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1182,7 +1194,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1204,7 +1216,7 @@ paths:
       description: 'Initial jobless claims, weekly.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1213,7 +1225,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1235,7 +1247,7 @@ paths:
       description: 'Job Openings and Labor Turnover Survey.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1244,7 +1256,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1266,7 +1278,7 @@ paths:
       description: 'Labor force participation rate.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1275,7 +1287,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1297,7 +1309,7 @@ paths:
       description: 'Philadelphia Fed leading index for the US (the FRED series ends Feb 2020).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1306,7 +1318,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1328,7 +1340,7 @@ paths:
       description: 'M1 money stock, seasonally adjusted.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1337,7 +1349,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1359,7 +1371,7 @@ paths:
       description: 'M2 money stock, seasonally adjusted.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1368,7 +1380,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1390,7 +1402,7 @@ paths:
       description: 'Total nonfarm payrolls (thousands).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1399,7 +1411,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1421,7 +1433,7 @@ paths:
       description: 'Personal Consumption Expenditures (PCE).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1430,7 +1442,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1452,7 +1464,7 @@ paths:
       description: 'Core PCE Price Index (excl. food & energy).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1461,7 +1473,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1483,7 +1495,7 @@ paths:
       description: 'PCE deflator, percent change from year ago.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1492,7 +1504,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1514,7 +1526,7 @@ paths:
       description: 'Personal income, billions of USD.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1523,7 +1535,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1545,7 +1557,7 @@ paths:
       description: 'Personal saving rate (percent).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1554,7 +1566,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1576,7 +1588,7 @@ paths:
       description: 'Producer Price Index for All Commodities.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1585,7 +1597,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1607,7 +1619,7 @@ paths:
       description: 'Quits rate (JOLTS).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1616,7 +1628,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1638,7 +1650,7 @@ paths:
       description: 'Advance retail sales: retail and food services (millions).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1647,7 +1659,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1669,7 +1681,7 @@ paths:
       description: 'Total vehicle sales, millions (SAAR).
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1678,7 +1690,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1700,7 +1712,7 @@ paths:
       description: 'Trade balance: goods and services, millions of USD.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1709,7 +1721,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1731,7 +1743,7 @@ paths:
       description: '10-year Treasury constant maturity rate.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1740,7 +1752,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1762,7 +1774,7 @@ paths:
       description: '2-year Treasury constant maturity rate.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1771,7 +1783,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1793,7 +1805,7 @@ paths:
       description: '30-year Treasury constant maturity rate.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1802,7 +1814,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1824,7 +1836,7 @@ paths:
       description: '3-month Treasury constant maturity rate.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1833,7 +1845,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1855,7 +1867,7 @@ paths:
       description: '5-year Treasury constant maturity rate.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1864,7 +1876,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1886,7 +1898,7 @@ paths:
       description: 'Total unemployed + marginally attached + part-time for economic reasons.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1895,7 +1907,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1917,7 +1929,7 @@ paths:
       description: 'Civilian unemployment rate.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -1926,7 +1938,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -1950,9 +1962,9 @@ paths:
 
         **Pricing:**
 
-        - Single observation (latest, `date`, or `limit=1`): $0.05
+        - Single observation (latest, `date`, or `limit=1`): $0.01
 
-        - Multi-observation response (`observation_start` + `observation_end`, or `limit` > 1): $0.10
+        - Multi-observation response (`observation_start` + `observation_end`, or `limit` > 1): $0.02
 
 
         **Common Series:**
@@ -1976,8 +1988,8 @@ paths:
         price:
           currency: USD
           mode: dynamic
-          min: '0.05'
-          max: '0.10'
+          min: '0.01'
+          max: '0.02'
         protocols:
         - x402: {}
       tags:
@@ -2023,7 +2035,7 @@ paths:
           default: 1
           example: 5
         description: Max observations to return, 1-1000. limit > 1 is a multi-observation response
-          and costs $0.10; ignored if date/range specified. Values outside 1-1000 get a free 400
+          and costs $0.02; ignored if date/range specified. Values outside 1-1000 get a free 400
           (INVALID_LIMIT) before any payment is requested.
       responses:
         '200':
@@ -2032,7 +2044,7 @@ paths:
             X-Mercury-Price:
               schema:
                 type: string
-                example: $0.05
+                example: $0.01
               description: Price charged for this call
           content:
             application/json:
@@ -2177,7 +2189,7 @@ paths:
         GDP, UNRATE, CPI, FEDFUNDS, DGS10, DGS2, T10Y2Y, Dollar Index.
 
 
-        **Price:** $0.05
+        **Price:** $0.01
 
 
         **Indicators (8 total):**
@@ -2204,7 +2216,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.050000'
+          amount: '0.010000'
         protocols:
         - x402: {}
       tags:
@@ -2218,7 +2230,7 @@ paths:
             X-Mercury-Price:
               schema:
                 type: string
-                example: $0.05
+                example: $0.01
             X-Data-Age:
               schema:
                 type: integer
@@ -2277,7 +2289,7 @@ paths:
         Includes last 10 observations for 1Y, 5Y, 10Y, 20Y, 30Y maturities.
 
 
-        **Price:** $0.05
+        **Price:** $0.01
 
 
         **Note:** Uses FRED HQM series as proxy for actual auction data.
@@ -2288,7 +2300,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.050000'
+          amount: '0.010000'
         protocols:
         - x402: {}
       tags:
@@ -2302,7 +2314,7 @@ paths:
             X-Mercury-Price:
               schema:
                 type: string
-                example: $0.05
+                example: $0.01
             X-Data-Age:
               schema:
                 type: integer
@@ -2361,7 +2373,7 @@ paths:
         maturities.
 
 
-        **Price:** $0.05
+        **Price:** $0.01
 
 
         **Maturities:**
@@ -2382,7 +2394,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.050000'
+          amount: '0.010000'
         protocols:
         - x402: {}
       tags:
@@ -2396,7 +2408,7 @@ paths:
             X-Mercury-Price:
               schema:
                 type: string
-                example: $0.05
+                example: $0.01
             X-Data-Age:
               schema:
                 type: integer
@@ -2449,7 +2461,7 @@ paths:
         Data sourced from FRED series (DGS1MO through DGS30).
 
 
-        **Price:** $0.05
+        **Price:** $0.01
 
 
         **Maturities covered:**
@@ -2469,7 +2481,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.050000'
+          amount: '0.010000'
         protocols:
         - x402: {}
       tags:
@@ -2506,7 +2518,7 @@ paths:
             X-Mercury-Price:
               schema:
                 type: string
-                example: $0.05
+                example: $0.01
           content:
             application/json:
               schema:
@@ -2591,7 +2603,7 @@ paths:
         Fetches all 11 maturities (1M, 3M, 6M, 1Y, 2Y, 3Y, 5Y, 7Y, 10Y, 20Y, 30Y).
 
 
-        **Price:** $0.05
+        **Price:** $0.01
 
 
         **Constraints:**
@@ -2608,7 +2620,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.050000'
+          amount: '0.010000'
         protocols:
         - x402: {}
       tags:
@@ -2640,7 +2652,7 @@ paths:
             X-Mercury-Price:
               schema:
                 type: string
-                example: $0.05
+                example: $0.01
             X-Data-Age:
               schema:
                 type: integer
@@ -2730,7 +2742,7 @@ paths:
       description: '10-year minus 2-year Treasury yield spread.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -2739,7 +2751,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -2761,7 +2773,7 @@ paths:
       description: '10-year minus 3-month Treasury yield spread.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -2770,7 +2782,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -2792,7 +2804,7 @@ paths:
       description: '10-year minus 5-year Treasury yield spread.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -2801,7 +2813,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -2823,7 +2835,7 @@ paths:
       description: '30-year minus 5-year Treasury yield spread.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -2832,7 +2844,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -2854,7 +2866,7 @@ paths:
       description: '5-year minus 2-year Treasury yield spread.
 
 
-        **Pricing:** $0.05 USDC per call (x402 on Base).
+        **Pricing:** $0.01 USDC per call (x402 on Base).
 
 
         Call without payment to receive HTTP 402 + Payment-Required, then retry with `payment-signature`.'
@@ -2863,7 +2875,7 @@ paths:
         price:
           currency: USD
           mode: fixed
-          amount: '0.05'
+          amount: '0.01'
         protocols:
         - x402: {}
       tags:
@@ -3165,10 +3177,10 @@ components:
           type: string
         price_usd:
           type: number
-          example: 0.05
+          example: 0.01
         price_usdc_atomic:
           type: string
-          example: '50000'
+          example: '10000'
         params:
           type: array
           items:
@@ -3503,7 +3515,7 @@ components:
                 example: base
               maxAmountRequired:
                 type: string
-                example: '50000'
+                example: '10000'
               payTo:
                 type: string
                 example: '0xF8d59270cBC746a7593D25b6569812eF1681C6D2'
@@ -3541,7 +3553,7 @@ components:
             accepts:
             - scheme: exact
               network: base
-              maxAmountRequired: '50000'
+              maxAmountRequired: '10000'
               payTo: '0xF8d59270cBC746a7593D25b6569812eF1681C6D2'
               asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'
               maxTimeoutSeconds: 30

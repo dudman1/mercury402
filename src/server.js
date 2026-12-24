@@ -1134,6 +1134,14 @@ const ENDPOINT_DESCRIPTIONS = {
   '/v1/treasury/tips-rates/current': 'Current TIPS rates (5, 7, 10, 20, 30-year)'
 };
 
+// Buyer-facing description for a route, used by both 402 formats. Directories
+// index and search this text, so it must name what the route returns. Falls back
+// to the catalog, which has an entry for every priced route.
+function describeEndpoint(endpointPath) {
+  const entry = getCatalog().endpoints.find((e) => e.path === endpointPath);
+  return ENDPOINT_DESCRIPTIONS[endpointPath] || (entry && entry.description) || 'Deterministic financial data from official sources';
+}
+
 // Helper: Encode x402 payment info for the PAYMENT-REQUIRED header (v2 format).
 // Standard base64 (RFC 4648 §4) with padding: the x402 v2 HTTP transport and
 // CDP's validator decode it strictly, so no base64url alphabet, no '=' strip.
@@ -1155,7 +1163,7 @@ function encodePaymentRequired(price, endpointPath, resolvedPath, method) {
     resource: {
       url: `https://api.mercury402.com${resolvedPath}`,
       method: method.toUpperCase(),
-      description: 'Deterministic financial data from official sources',
+      description: describeEndpoint(endpointPath),
       mimeType: 'application/json'
     }
   };
@@ -1173,8 +1181,7 @@ function encodePaymentRequired(price, endpointPath, resolvedPath, method) {
 
 function buildV1PaymentRequiredBody(price, endpointPath, resolvedPath, method) {
   const amount = String(Math.floor(price * 1000000));
-  const namedFred = require('./new-routes').FRED_SERIES[endpointPath];
-  const description = ENDPOINT_DESCRIPTIONS[endpointPath] || (namedFred && namedFred.desc) || 'Deterministic financial data from official sources';
+  const description = describeEndpoint(endpointPath);
   const normalizedMethod = method.toUpperCase();
 
   return {
@@ -3248,7 +3255,7 @@ AgentCash handles x402 payment automatically. Payments settle on success only (n
 ## Available Endpoints
 
 ### GET /v1/fred/{series_id}
-**Price:** $0.05
+**Price:** $0.01
 **Description:** Fetch any FRED economic series by ID — accepts any valid FRED series_id as path parameter (800k+ series available)
 **Common series_id examples:**
 - UNRATE — Unemployment Rate
@@ -3264,29 +3271,29 @@ AgentCash handles x402 payment automatically. Payments settle on success only (n
 **Response:** JSON with series data, observations, and cryptographic signature
 
 ### GET /v1/treasury/auction-results/recent
-**Price:** $0.05
+**Price:** $0.01
 **Description:** Recent U.S. Treasury auction results
 **Example:** \`mcp__agentcash__fetch("https://api.mercury402.com/v1/treasury/auction-results/recent", method="GET")\`
 
 ### GET /v1/treasury/tips-rates/current
-**Price:** $0.05
+**Price:** $0.01
 **Description:** Current TIPS rates (5, 7, 10, 20, 30-year)
 **Example:** \`mcp__agentcash__fetch("https://api.mercury402.com/v1/treasury/tips-rates/current", method="GET")\`
 
 ### GET /v1/treasury/yield-curve/daily-snapshot
-**Price:** $0.05
+**Price:** $0.01
 **Description:** U.S. Treasury yield curve snapshot (11 maturities, FRED-sourced)
 **Example:** \`mcp__agentcash__fetch("https://api.mercury402.com/v1/treasury/yield-curve/daily-snapshot", method="GET")\`
 **Response:** Yields for 1M, 3M, 6M, 1Y, 2Y, 3Y, 5Y, 7Y, 10Y, 20Y, 30Y
 
 ### POST /v1/treasury/yield-curve/historical
-**Price:** $0.05
+**Price:** $0.01
 **Description:** Historical yield curve data (max 90-day range)
 **JSON body:** \`start_date\` (YYYY-MM-DD), \`end_date\` (YYYY-MM-DD)
 **Example:** \`mcp__agentcash__fetch("https://api.mercury402.com/v1/treasury/yield-curve/historical", method="POST", body={"start_date":"2026-01-01","end_date":"2026-03-01"})\`
 
 ### GET /v1/macro/snapshot/all
-**Price:** $0.05
+**Price:** $0.01
 **Description:** Complete macro snapshot (GDP, CPI, UNRATE, fed funds, yields, dollar index)
 **Example:** \`mcp__agentcash__fetch("https://api.mercury402.com/v1/macro/snapshot/all", method="GET")\`
 **Response:** Multi-series bundle with provenance
@@ -3342,19 +3349,19 @@ Payments settle on success (2xx) only. Failed requests don't cost anything.
 
 | Endpoint | Price |
 |----------|-------|
-| FRED series (42 named + {series_id}) | $0.05 |
-| Forex cross-rates (EUR/USD, GBP/USD, USD/JPY, USD/CNY) | $0.05 |
-| Yield curve spreads (10Y-2Y, 10Y-3M, 5Y-2Y, etc.) | $0.05 |
-| Breakeven inflation (2Y, 5Y, 10Y, 5Y5Y) | $0.05 |
-| Treasury endpoints (yield curve, auctions, TIPS) | $0.05 |
+| FRED series (named + {series_id}) | $0.01 |
+| Forex cross-rates (EUR/USD, GBP/USD, USD/JPY, USD/CNY) | $0.01 |
+| Yield curve spreads (10Y-2Y, 10Y-3M, 5Y-2Y, etc.) | $0.01 |
+| Breakeven inflation (2Y, 5Y, 10Y, 5Y5Y) | $0.01 |
+| Treasury endpoints (yield curve, auctions, TIPS) | $0.01 |
 | /v1/macro/bundle | $0.10 |
 | /v1/macro/recession-probability | $0.10 |
-| /v1/macro/snapshot/all | $0.05 |
+| /v1/macro/snapshot/all | $0.01 |
 | /v1/composite/inflation-tracker | $0.40 |
 | /v1/composite/labor-market | $0.40 |
 | /v1/composite/economic-dashboard | $0.50 |
 
-**Total: 76 endpoints** (72 standard at $0.05, 2 premium at $0.10, 3 composite at $0.40–$0.50)
+**Total: 68 endpoints** (61 standard at $0.01, 2 premium at $0.10, 2 AI at $0.10–$0.15, 3 composite at $0.40–$0.50)
 
 ## Use Cases
 
@@ -3829,7 +3836,7 @@ Payment-Required: eyJ4NDAyVmVyc2lvbiI6MiwgImFjY2VwdHMiOlt7Li4ufV19
     {
       "scheme": "exact",
       "network": "base",
-      "maxAmountRequired": "50000",
+      "maxAmountRequired": "10000",
       "payTo": "0xF8d59270cBC746a7593D25b6569812eF1681C6D2"
     }
   ]
@@ -3851,11 +3858,11 @@ Payment-Required: eyJ4NDAyVmVyc2lvbiI6MiwgImFjY2VwdHMiOlt7Li4ufV19
   <p class="addr">0xF8d59270cBC746a7593D25b6569812eF1681C6D2</p>
 
   <h2>Pricing</h2>
-  <p>FRED series (<code>/v1/fred/{series_id}</code>) — <strong>$0.05</strong> (amount: 50000 &mu;USDC)<br>
-  Treasury yield curve (<code>/v1/treasury/yield-curve/daily-snapshot</code>) — <strong>$0.05</strong> (amount: 50000 &mu;USDC)<br>
-  Treasury yield curve historical (<code>/v1/treasury/yield-curve/historical</code>) — <strong>$0.05</strong> (amount: 50000 &mu;USDC)<br>
-  Treasury auction results, TIPS rates (<code>/v1/treasury/auction-results/recent</code>, <code>/v1/treasury/tips-rates/current</code>) — <strong>$0.05</strong> each<br>
-  Macro snapshot (<code>/v1/macro/snapshot/all</code>) — <strong>$0.05</strong> (amount: 50000 &mu;USDC)<br>
+  <p>FRED series (<code>/v1/fred/{series_id}</code>) — <strong>$0.01</strong> (amount: 10000 &mu;USDC)<br>
+  Treasury yield curve (<code>/v1/treasury/yield-curve/daily-snapshot</code>) — <strong>$0.01</strong> (amount: 10000 &mu;USDC)<br>
+  Treasury yield curve historical (<code>/v1/treasury/yield-curve/historical</code>) — <strong>$0.01</strong> (amount: 10000 &mu;USDC)<br>
+  Treasury auction results, TIPS rates (<code>/v1/treasury/auction-results/recent</code>, <code>/v1/treasury/tips-rates/current</code>) — <strong>$0.01</strong> each<br>
+  Macro snapshot (<code>/v1/macro/snapshot/all</code>) — <strong>$0.01</strong> (amount: 10000 &mu;USDC)<br>
   Composite dashboards (economic, inflation, labor) — <strong>$0.40–$0.50</strong></p>
 
   <h2>Discovery</h2>

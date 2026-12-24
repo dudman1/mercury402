@@ -45,7 +45,7 @@ MERCURY_API=http://localhost:4020 PAYMENT_SIGNATURE='<base64_x402_payment_payloa
    {
      "scheme": "exact",
      "network": "eip155:8453",
-     "amount": "50000",
+     "amount": "10000",
      "payTo": "0xF8d59...",
      "asset": "0x83358..."
    }
@@ -82,9 +82,9 @@ The script has no wallet integration and reads no private key. Each paid request
    ```
 
 **Cost per run:**
-- Treasury yield curve: $0.05
-- FRED UNRATE: $0.05
-- Macro snapshot: $0.05
+- Treasury yield curve: $0.01
+- FRED UNRATE: $0.01
+- Macro snapshot: $0.01
 - **Total: ~$0.15 per daily brief**
 
 ---

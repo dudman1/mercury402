@@ -3,7 +3,7 @@
   "name": "io.github.dudman1/mercury402-mcp",
   "title": "Mercury402: Treasury/FRED financial data over x402",
   "description": "Treasury/FRED financial data over x402: pay-per-call US yields, macro and forex in USDC on Base",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "websiteUrl": "https://mercury402.com",
   "repository": {
     "url": "https://github.com/dudman1/mercury402",
@@ -16,7 +16,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "mercury402-mcp",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

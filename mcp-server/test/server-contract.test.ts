@@ -107,8 +107,8 @@ describe.skipIf(!hasServerDeps)('payment payload vs src/server.js require402Paym
       : [];
 
   it.each([
-    { label: 'named endpoint ($0.05)', path: '/v1/fred/unemployment-rate', params: {}, value: '50000' },
-    { label: 'raw FRED range query (2x, $0.10)', path: '/v1/fred/UNRATE', params: { observation_start: '2025-01-01', observation_end: '2025-12-31' }, value: '100000' },
+    { label: 'named endpoint ($0.01)', path: '/v1/fred/unemployment-rate', params: {}, value: '10000' },
+    { label: 'raw FRED range query (2x, $0.02)', path: '/v1/fred/UNRATE', params: { observation_start: '2025-01-01', observation_end: '2025-12-31' }, value: '20000' },
   ])('$label: server accepts the payment and would settle a valid authorization', async ({ path, params, value }) => {
     const wallet = Wallet.createRandom();
     const client = new MercuryClient({ apiUrl, payer: createEvmPayer(wallet.privateKey), maxPriceUsd: 1, timeoutMs: 10000 });
