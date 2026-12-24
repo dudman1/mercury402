@@ -144,7 +144,7 @@ behind a reverse proxy in free mode, see [`deploy/HOSTED.md`](./deploy/HOSTED.md
 | Variable | Default | Description |
 |---|---|---|
 | `MERCURY402_PAYER_PRIVATE_KEY` | unset (paid mode off) | EVM private key (hex, `0x` optional) of the wallet that pays, in USDC on Base. Setting it turns on paid mode. It ends up in plaintext in your client config, so use a dedicated low-balance wallet. The server only uses it in-process to sign payments; it is never logged or returned by any tool or error |
-| `MERCURY402_MAX_PRICE_USD` | `0.50` | Per-call spending cap in USD. A 402 quote above this is returned to the agent instead of being paid. Current prices are $0.05–$0.50 per call; range FRED queries cost 2× |
+| `MERCURY402_MAX_PRICE_USD` | `0.50` | Per-call spending cap in USD. A 402 quote above this is returned to the agent instead of being paid. Current prices are $0.01–$0.50 per call; range FRED queries cost 2× |
 | `MERCURY402_API_URL` | `https://api.mercury402.com` | API base URL (`https://mercury402.uk` also works) |
 | `MERCURY402_TIMEOUT_MS` | `60000` | Per-request timeout (paid calls wait for on-chain settlement) |
 | `MCP_HTTP_HOST` / `MCP_HTTP_PORT` | `127.0.0.1` / `3402` | HTTP transport bind address (only with `--http`) |
@@ -231,7 +231,7 @@ echoes, or includes it in tool output or errors.
 
 ## Pricing notes
 
-- Most endpoints are $0.05; macro bundle/recession probability $0.10; AI briefing $0.10, AI ask $0.15;
+- Most endpoints are $0.01; macro bundle/recession probability $0.10; AI briefing $0.10, AI ask $0.15;
   composites $0.40–$0.50.
 - `/v1/fred/{series_id}` costs 2× when both `observation_start` and `observation_end` are supplied.
 - Invalid FRED series ids and malformed historical date ranges get a free 400 before any 402.

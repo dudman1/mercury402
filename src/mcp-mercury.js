@@ -62,7 +62,7 @@ const TOOLS = [
   },
   {
     name: "mercury_fred_series",
-    description: "Any FRED series by id (e.g. CPIAUCSL, UNRATE, DGS10). $0.05",
+    description: "Any FRED series by id (e.g. CPIAUCSL, UNRATE, DGS10). $0.01",
     inputSchema: { type: "object", properties: { series_id: { type: "string" } }, required: ["series_id"] },
     endpoint: null,
     method: "GET",

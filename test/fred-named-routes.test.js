@@ -115,7 +115,7 @@ test('raw FRED ids still go through the generic route', async () => {
     const { status, body, v2 } = await get(`/v1/fred/${id}`);
     assert.strictEqual(status, 402, `${id}: ${JSON.stringify(body)}`);
     assert.strictEqual(body.accepts[0].description, GENERIC_DESC, id);
-    assert.strictEqual(body.accepts[0].maxAmountRequired, '50000', id);
+    assert.strictEqual(body.accepts[0].maxAmountRequired, '10000', id);
     assert.ok(body.extensions && body.extensions.bazaar, `${id}: generic bazaar schema`);
     assert.strictEqual(v2.resource.url, `https://api.mercury402.com/v1/fred/${id}`);
   }
@@ -124,7 +124,7 @@ test('raw FRED ids still go through the generic route', async () => {
 test('raw FRED range queries are still charged 2x', async () => {
   const { status, body } = await get('/v1/fred/CPIAUCSL?observation_start=2025-01-01&observation_end=2025-12-31');
   assert.strictEqual(status, 402);
-  assert.strictEqual(body.accepts[0].maxAmountRequired, '100000');
+  assert.strictEqual(body.accepts[0].maxAmountRequired, '20000');
 });
 
 test('invalid FRED ids still get a free 400', async () => {

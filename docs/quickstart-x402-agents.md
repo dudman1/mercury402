@@ -14,7 +14,7 @@ curl https://api.mercury402.com/.well-known/x402
 
 ### Available Endpoints
 
-#### 1. US Treasury Yield Curve ($0.05)
+#### 1. US Treasury Yield Curve ($0.01)
 ```
 GET https://api.mercury402.com/v1/treasury/yield-curve/daily-snapshot
 ```
@@ -54,7 +54,7 @@ Returns complete Treasury par yield curve with cryptographic provenance.
 }
 ```
 
-#### 2. FRED Economic Data ($0.05 single observation, $0.10 multi-observation or date range)
+#### 2. FRED Economic Data ($0.01 single observation, $0.02 multi-observation or date range)
 ```
 GET https://api.mercury402.com/v1/fred/{series_id}
 ```
@@ -156,7 +156,7 @@ Payment-Required: <base64 JSON payment descriptor>
     {
       "scheme": "exact",
       "network": "base",
-      "maxAmountRequired": "50000",
+      "maxAmountRequired": "10000",
       "resource": "https://api.mercury402.com/v1/treasury/yield-curve/daily-snapshot",
       "payTo": "0xF8d59270cBC746a7593D25b6569812eF1681C6D2",
       "maxTimeoutSeconds": 120,
@@ -180,7 +180,7 @@ const paymentInfo = JSON.parse(
 //   "accepts": [{
 //     "scheme": "exact",
 //     "network": "eip155:8453",   // Base mainnet
-//     "amount": "50000",          // 0.05 USDC (6 decimals)
+//     "amount": "10000",          // 0.01 USDC (6 decimals)
 //     "payTo": "0xF8d59270cBC746a7593D25b6569812eF1681C6D2",
 //     "maxTimeoutSeconds": 120,
 //     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" // USDC on Base
@@ -304,8 +304,8 @@ Built for autonomous agents operating in x402 micropayment ecosystems.
 *Last updated: 2026-12-12 | Prices and 402 format checked against the live API*
 
 ### Low Cost
-- Treasury data: $0.05/call
-- Single FRED observation: $0.05/call
+- Treasury data: $0.01/call
+- Single FRED observation: $0.01/call
 - FRED multi-observation or date range: $0.10/call
 - Composite dashboards: $0.40-$0.50/call
 

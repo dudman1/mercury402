@@ -14,12 +14,12 @@ Mercury402 provides pay-per-call economic data APIs for AI agents and autonomous
 
 | Endpoint | Data | Price (USDC) |
 |----------|------|--------------|
-| `GET /v1/fred/{series_id}` | Any FRED economic series | $0.05 |
-| `GET /v1/treasury/yield-curve/daily-snapshot` | Current Treasury yield curve (11 maturities) | $0.05 |
-| `GET /v1/macro/snapshot/all` | Complete macro snapshot (GDP, CPI, unemployment, fed funds, yields, dollar index) | $0.05 |
-| `POST /v1/treasury/yield-curve/historical` | Historical yield curves (max 90-day range) | $0.05 |
-| `GET /v1/treasury/auction-results/recent` | Recent auction results (HQM proxy) | $0.05 |
-| `GET /v1/treasury/tips-rates/current` | Current TIPS rates (5, 7, 10, 20, 30-year) | $0.05 |
+| `GET /v1/fred/{series_id}` | Any FRED economic series | $0.01 |
+| `GET /v1/treasury/yield-curve/daily-snapshot` | Current Treasury yield curve (11 maturities) | $0.01 |
+| `GET /v1/macro/snapshot/all` | Complete macro snapshot (GDP, CPI, unemployment, fed funds, yields, dollar index) | $0.01 |
+| `POST /v1/treasury/yield-curve/historical` | Historical yield curves (max 90-day range) | $0.01 |
+| `GET /v1/treasury/auction-results/recent` | HQM corporate bond yields (proxy, not Treasury auction results) | $0.01 |
+| `GET /v1/treasury/tips-rates/current` | Current TIPS rates (5, 7, 10, 20, 30-year) | $0.01 |
 | `GET /v1/composite/economic-dashboard` | Economic overview (GDP, CPI, unemployment) | $0.50 |
 | `GET /v1/composite/inflation-tracker` | Inflation metrics (CPI, PCE, Core CPI) | $0.40 |
 | `GET /v1/composite/labor-market` | Labor market data (unemployment, claims, payrolls) | $0.40 |

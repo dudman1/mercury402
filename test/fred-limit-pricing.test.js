@@ -1,7 +1,7 @@
 // /v1/fred/:series_id has two documented price tiers: a single observation at
 // the base price, and a multi-observation response (observation_start +
 // observation_end) at 2x. `limit` used to be forwarded to FRED unbounded at the
-// single-point price, so ?limit=100000 returned a whole series for $0.05.
+// single-point price, so ?limit=100000 returned a whole series for the single-point price.
 //
 // Pins: limit > 1 is priced as a multi-observation response; limit is bounded
 // to the openapi maximum (1000) and anything else is a free 400 before the

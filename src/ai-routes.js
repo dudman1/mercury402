@@ -1,11 +1,14 @@
-// Mercury402 AI Routes — ox-alpha powered endpoints (2026-08-22)
-// Zero-COGS AI: inference via OpenRouter (free stealth model).
+// Mercury402 AI Routes (2026-08-22)
+// Inference via OpenRouter, billed per token to OPENROUTER_API_KEY. The original
+// model, stealth/ox-alpha, was a free preview of GLM-5.3 Flash and now answers 404.
 // Mounts via registerAiRoutes(app, deps) — mirrors new-routes.js pattern.
 // Returns ENDPOINT_META for the /.well-known/x402 manifest builder.
 
+const { LOOKBACK, isReported } = require("./fred-latest");
+
 const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY || "";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-const AI_MODEL = process.env.MERCURY_AI_MODEL || "stealth/ox-alpha";
+const AI_MODEL = process.env.MERCURY_AI_MODEL || "z-ai/glm-5.3-flash";
 const AI_TIMEOUT_MS = 90000;
 
 // Series feeding /v1/ai/briefing (paths must exist in FRED_SERIES)
@@ -18,6 +21,19 @@ const BRIEFING_PATHS = [
   "/v1/fred/fed-funds-rate",
 ];
 
+// What each number is. FRED's observations carry no units, and without them the
+// model guessed (it called nominal GDP "real, chained 2017 dollars").
+const UNITS = {
+  "/v1/fred/gdp": "nominal GDP, not adjusted for inflation; billions of dollars, seasonally adjusted annual rate; quarterly, dated by the quarter's first day",
+  "/v1/fred/cpi": "price index level, 1982-1984 = 100, seasonally adjusted; monthly. A change in the index is not a year-over-year inflation rate",
+  "/v1/fred/unemployment-rate": "percent, seasonally adjusted; monthly",
+  "/v1/fred/nonfarm-payrolls": "thousands of jobs, seasonally adjusted; monthly",
+  "/v1/fred/initial-claims": "number of claims, seasonally adjusted; weekly",
+  "/v1/fred/fed-funds-rate": "percent, monthly average",
+};
+
+const UNIT_RULE = "Describe each figure only as its `units` text does. If that text gives no unit, give the number and do not name one. Never call a figure real or inflation-adjusted unless `units` says so.";
+
 const DEFAULT_ASK_PATHS = ["/v1/fred/cpi", "/v1/fred/unemployment-rate", "/v1/fred/fed-funds-rate", "/v1/fred/gdp"];
 
 function aiError(message, statusCode) {
@@ -26,7 +42,7 @@ function aiError(message, statusCode) {
   return e;
 }
 
-async function callOxAlpha(messages, opts = {}) {
+async function callModel(messages, opts = {}) {
   if (!OPENROUTER_KEY) {
     throw aiError("AI endpoints not configured: OPENROUTER_API_KEY missing from service environment", 503);
   }
@@ -57,7 +73,7 @@ async function callOxAlpha(messages, opts = {}) {
     const finish = json && json.choices && json.choices[0] ? json.choices[0].finish_reason : "unknown";
     if (!content && finish === "length" && !opts._retried) {
       // Reasoning model burned the whole budget on hidden thinking — retry once at 2x
-      return callOxAlpha(messages, { ...opts, _retried: true, max_tokens: (opts.max_tokens || 3000) * 2 });
+      return callModel(messages, { ...opts, _retried: true, max_tokens: (opts.max_tokens || 3000) * 2 });
     }
     if (!content) throw aiError(`Empty AI response (finish_reason=${finish})`, 502);
     return { content, model: (json.model) || AI_MODEL, usage: json.usage || null };
@@ -83,17 +99,27 @@ function registerAiRoutes(app, deps) {
     try {
       const cacheKey = getCacheKey("/v1/ai/briefing", {});
       const cached = getCached(cacheKey);
-      if (cached) return res.json(cached);
+      if (cached && !cached.stale) {
+        res.setHeader("X-Data-Age", cached.age.toString());
+        res.locals.cacheHit = true;
+        setPriceHeader(res, "/v1/ai/briefing");
+        return res.json(cached.data);
+      }
 
       const inputs = await Promise.all(BRIEFING_PATHS.map(async (p) => {
         const meta = FRED_SERIES[p];
-        const r = await fetchFredData(meta.code, { sort_order: "desc", limit: 2 });
-        const obs = r.observations || [];
-        return { series: p, name: meta.name, unit_hint: meta.desc, latest: obs[0] ? { date: obs[0].date, value: obs[0].value } : null, previous: obs[1] ? { date: obs[1].date, value: obs[1].value } : null };
+        const r = await fetchFredData(meta.code, { sort_order: "desc", limit: LOOKBACK });
+        const obs = (r.observations || []).filter(isReported);
+        return { series: p, name: meta.name, units: UNITS[p] || meta.desc, latest: obs[0] ? { date: obs[0].date, value: obs[0].value } : null, previous: obs[1] ? { date: obs[1].date, value: obs[1].value } : null };
       }));
 
-      const result = await callOxAlpha([
-        { role: "system", content: "You are a macro analyst writing for Mercury402 paying customers. Use ONLY the JSON data provided. No external knowledge. Do not speculate beyond what the data supports. If a value is null, skip it." },
+      const missing = inputs.filter((d) => !d.latest).map((d) => d.series);
+      if (missing.length > 0) {
+        return res.status(404).json({ error: { code: "NO_DATA_FOUND", message: `No current data for ${missing.join(", ")}` } });
+      }
+
+      const result = await callModel([
+        { role: "system", content: "You are a macro analyst writing for Mercury402 paying customers. Use ONLY the JSON data provided. No external knowledge. Do not speculate beyond what the data supports. If a value is null, skip it. " + UNIT_RULE },
         { role: "user", content: `Data:\n${JSON.stringify(inputs)}\n\nWrite a macro briefing: at most 220 words, markdown. Structure: one-line headline; exactly 3 bullets (Growth, Prices, Labor) each citing exact figures and dates; final line starting with "Risk flag:" tied to the data.` },
       ]);
 
@@ -124,13 +150,13 @@ function registerAiRoutes(app, deps) {
 
       const datasets = await Promise.all(paths.map(async (p) => {
         const meta = FRED_SERIES[p];
-        const r = await fetchFredData(meta.code, { sort_order: "desc", limit: 12 });
-        const obs = (r.observations || []).map((o) => ({ date: o.date, value: o.value }));
-        return { series: p, name: meta.name, observations: obs };
+        const r = await fetchFredData(meta.code, { sort_order: "desc", limit: 14 });
+        const obs = (r.observations || []).filter(isReported).map((o) => ({ date: o.date, value: o.value }));
+        return { series: p, name: meta.name, units: UNITS[p] || meta.desc, observations: obs };
       }));
 
-      const result = await callOxAlpha([
-        { role: "system", content: "You answer questions for Mercury402 customers using ONLY the provided dataset observations. Answer in 150 words or fewer. Cite specific dates and values for every claim. If the data cannot answer the question, respond with exactly 'INSUFFICIENT_DATA: <what is missing>' and nothing else." },
+      const result = await callModel([
+        { role: "system", content: "You answer questions for Mercury402 customers using ONLY the provided dataset observations. Answer in 150 words or fewer. Cite specific dates and values for every claim. If the data cannot answer the question, respond with exactly 'INSUFFICIENT_DATA: <what is missing>' and nothing else. " + UNIT_RULE },
         { role: "user", content: `Dataset:\n${JSON.stringify(datasets)}\n\nQuestion: ${question}` },
       ], { max_tokens: 2400 });
 
@@ -156,7 +182,7 @@ function registerAiRoutes(app, deps) {
 
   ENDPOINT_META["/v1/ai/briefing"] = {
     price: 0.10,
-    desc: "AI Macro Briefing: analyst narrative written strictly from live FRED data (growth, prices, labor, Fed funds)",
+    desc: "AI Macro Briefing: short US economy briefing on growth, inflation, jobs and the Fed funds rate, written only from live FRED economic data",
     method: "GET",
     type: "ai",
   };
@@ -169,4 +195,4 @@ function registerAiRoutes(app, deps) {
   return ENDPOINT_META;
 }
 
-module.exports = { registerAiRoutes, callOxAlpha };
+module.exports = { registerAiRoutes, callModel };

@@ -9,6 +9,7 @@
 //   assert a paid handler did or did not reach upstream) and fails. With
 //   MERCURY_TEST_FRED_OBSERVATIONS=1, FRED observation requests instead get a
 //   canned single observation so a paid handler can answer 200.
+//   IDs in MERCURY_TEST_BLANK_FRED_IDS answer with "." rows only.
 //   IDs in MERCURY_TEST_COPYRIGHT_FRED_IDS validate as real series whose FRED
 //   notes carry a copyright notice.
 //   MERCURY_TEST_UPSTREAM_DELAY_MS delays every stubbed upstream answer.
@@ -27,6 +28,7 @@ process.env.MERCURY402_LOG_DIR = SANDBOX;
 
 const VALID_FRED_IDS = new Set((process.env.MERCURY_TEST_VALID_FRED_IDS || '').split(',').filter(Boolean));
 const COPYRIGHT_FRED_IDS = new Set((process.env.MERCURY_TEST_COPYRIGHT_FRED_IDS || '').split(',').filter(Boolean));
+const BLANK_FRED_IDS = new Set((process.env.MERCURY_TEST_BLANK_FRED_IDS || '').split(',').filter(Boolean));
 const OBSERVATIONS_URL = 'https://api.stlouisfed.org/fred/series/observations';
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const UPSTREAM_DELAY_MS = Number(process.env.MERCURY_TEST_UPSTREAM_DELAY_MS || 0);
@@ -51,7 +53,7 @@ axios.get = async (url, config = {}) => {
       status: 200,
       data: {
         title: `Sandbox ${id}`, units: 'Percent', frequency: 'Monthly', seasonal_adjustment: 'SA',
-        last_updated: '2026-01-02', observations: [{ date: '2026-01-01', value: '4.1' }],
+        last_updated: '2026-01-02', observations: [{ date: '2026-01-01', value: BLANK_FRED_IDS.has(id) ? '.' : '4.1' }],
       },
     };
   }
