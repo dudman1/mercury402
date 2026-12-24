@@ -16,7 +16,7 @@ const FRED_SERIES = {
   '/v1/fred/ppi':                       { code: 'PPIACO', name: 'Producer Price Index (PPI)', desc: 'Producer Price Index for All Commodities' },
   '/v1/fred/pce':                       { code: 'PCE', name: 'Personal Consumption Expenditures', desc: 'Personal Consumption Expenditures (PCE)' },
   '/v1/fred/pce-core':                  { code: 'PCEPILFE', name: 'Core PCE Price Index', desc: 'Core PCE Price Index (excl. food & energy)' },
-  '/v1/fred/pce-deflator':              { code: 'DPCERG3Q086SBEA', name: 'PCE Deflator', desc: 'PCE deflator, percent change from year ago' },
+  '/v1/fred/pce-deflator':              { code: 'PCEPI', name: 'PCE Deflator', desc: 'PCE price index (the PCE deflator), index 2017 = 100' },
 
   // ── Employment ──
   '/v1/fred/unemployment-rate':         { code: 'UNRATE', name: 'Unemployment Rate', desc: 'Civilian unemployment rate' },
@@ -30,9 +30,9 @@ const FRED_SERIES = {
   '/v1/fred/u6-unemployment':           { code: 'U6RATE', name: 'U-6 Unemployment', desc: 'Total unemployed + marginally attached + part-time for economic reasons' },
 
   // ── Growth ──
-  '/v1/fred/gdp':                       { code: 'GDP', name: 'Gross Domestic Product', desc: 'Real GDP, billions of chained 2017 dollars' },
+  '/v1/fred/gdp':                       { code: 'GDP', name: 'Gross Domestic Product', desc: 'Nominal GDP, billions of dollars, seasonally adjusted annual rate (not adjusted for inflation)' },
   '/v1/fred/gdp-growth':                { code: 'A191RL1Q225SBEA', name: 'Real GDP Growth', desc: 'Real GDP percent change, annualized' },
-  '/v1/fred/gdi':                       { code: 'GDIC1', name: 'Gross Domestic Income', desc: 'Real GDI' },
+  '/v1/fred/gdi':                       { code: 'A261RX1Q020SBEA', name: 'Gross Domestic Income', desc: 'Real gross domestic income, billions of chained 2017 dollars' },
   '/v1/fred/gdp-deflator':              { code: 'GDPDEF', name: 'GDP Deflator', desc: 'Gross domestic product: implicit price deflator' },
   '/v1/fred/corporate-profits':         { code: 'CP', name: 'Corporate Profits', desc: 'Corporate profits after tax' },
 
@@ -52,7 +52,7 @@ const FRED_SERIES = {
 
   // ── Trade ──
   '/v1/fred/trade-balance':             { code: 'BOPGSTB', name: 'Trade Balance', desc: 'Trade balance: goods and services, millions of USD' },
-  '/v1/fred/current-account':           { code: 'BOPBCA', name: 'Current Account Balance', desc: 'Current account balance, billions of USD' },
+  '/v1/fred/current-account':           { code: 'IEABC', name: 'Current Account Balance', desc: 'US current account balance, quarterly, millions of USD' },
 
   // ── Housing ──
   '/v1/fred/housing-starts':            { code: 'HOUST', name: 'Housing Starts', desc: 'New privately-owned housing units started (thousands)' },
@@ -66,7 +66,7 @@ const FRED_SERIES = {
   '/v1/fred/personal-saving-rate':      { code: 'PSAVERT', name: 'Personal Saving Rate', desc: 'Personal saving rate (percent)' },
   '/v1/fred/total-vehicle-sales':       { code: 'TOTALSA', name: 'Total Vehicle Sales', desc: 'Total vehicle sales, millions (SAAR)' },
   '/v1/fred/federal-debt':              { code: 'GFDEGDQ188S', name: 'Federal Debt-to-GDP', desc: 'Federal debt as percent of GDP' },
-  '/v1/fred/federal-deficit':           { code: 'MTSDS133FMS', name: 'Federal Surplus/Deficit', desc: 'Federal surplus or deficit, billions' },
+  '/v1/fred/federal-deficit':           { code: 'MTSDS133FMS', name: 'Federal Surplus/Deficit', desc: 'Monthly federal surplus or deficit, millions of USD' },
 };
 
 // ============================================================
@@ -110,7 +110,7 @@ const BREAKEVEN_ENDPOINTS = {
 const BUNDLE_SERIES = {
   treasury_10y:   { code: 'DGS10',  name: '10Y Treasury Yield' },
   treasury_2y:    { code: 'DGS2',   name: '2Y Treasury Yield' },
-  cpi_yoy:        { code: 'CPIAUCSL', name: 'CPI (for YoY calc)', transform: 'yoy_change' },
+  cpi_yoy:        { code: 'CPIAUCSL', name: 'CPI, year over year', transform: 'yoy_change' },
   gdp:            { code: 'GDP',    name: 'Gross Domestic Product' },
   unemployment:   { code: 'UNRATE', name: 'Unemployment Rate' },
   fed_funds:      { code: 'FEDFUNDS', name: 'Fed Funds Rate' },
@@ -364,7 +364,14 @@ function registerNewRoutes(app, deps) {
       const dataBySeries = {};
       uniqueSeries.forEach((id, i) => { dataBySeries[id] = results[i]; });
 
+      // Never sell (or cache) a bundle with a hole in it; a 404 is not charged
+      const missing = uniqueSeries.filter((id) => !dataBySeries[id]);
+      if (missing.length > 0) {
+        return res.status(404).json({ error: { code: 'NO_DATA_FOUND', message: `No current data for ${missing.join(', ')}` } });
+      }
+
       const indicators = {};
+      const unavailable = []; // derived figures the source months or days cannot support
       for (const [key, series] of Object.entries(BUNDLE_SERIES)) {
         const d = dataBySeries[series.code];
         if (d) {
@@ -373,6 +380,7 @@ function registerNewRoutes(app, deps) {
             const history = await fetchFredData(series.code, { sort_order: 'desc', limit: 14 }).catch(() => ({}));
             const yoy = yearOverYear(history.observations);
             if (yoy) indicators[key] = { name: series.name, value: yoy.value, unit: 'percent_yoy', date: yoy.date };
+            else unavailable.push(key);
           } else {
             indicators[key] = {
               name: series.name,
@@ -383,14 +391,17 @@ function registerNewRoutes(app, deps) {
         }
       }
 
-      // Yield spread derived from bundle data
-      if (indicators.treasury_10y && indicators.treasury_2y) {
+      // Spread on the latest date both yields were reported, like /v1/yield-spread/10y-2y
+      const pair = await fetchLatestCommon('DGS10', 'DGS2').catch(() => null);
+      if (pair) {
         indicators.yield_spread_10y_2y = {
           name: '10Y-2Y Yield Spread',
-          value: parseFloat((indicators.treasury_10y.value - indicators.treasury_2y.value).toFixed(3)),
+          value: parseFloat((pair.a - pair.b).toFixed(3)),
           unit: 'percent',
-          date: indicators.treasury_10y.date
+          date: pair.date
         };
+      } else {
+        unavailable.push('yield_spread_10y_2y');
       }
 
       const responseData = {
@@ -398,6 +409,7 @@ function registerNewRoutes(app, deps) {
         snapshot_date: new Date().toISOString().split('T')[0],
         source: 'FRED',
         indicators,
+        unavailable,
         deterministic: true
       };
       const provenance = generateProvenance(responseData, 'macro-bundle', {});

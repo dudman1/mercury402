@@ -11,7 +11,7 @@ const { getPrice } = require('./pricing');
 const { isRestrictedSeries, isRetiredFredSlug } = require('./restricted-series');
 const { getCatalog } = require('./catalog');
 const { loadOpenApi, buildBazaarIndex } = require('./bazaar-discovery');
-const { isLatestQuery, widenLatestQuery, keepLatestReported } = require('./fred-latest');
+const { isReported, isLatestQuery, widenLatestQuery, keepLatestReported } = require('./fred-latest');
 const { preValidateTreasuryHistorical } = require('./treasury-historical-validate');
 const { paymentHeaderOf, bearerTokenOf } = require('./x402-headers');
 const { errorHandler, installProcessGuards } = require('./error-guards');
@@ -2423,6 +2423,15 @@ app.get('/v1/treasury/yield-curve/daily-snapshot', require402Payment('/v1/treasu
 // PREMIUM COMPOSITE ENDPOINTS
 // ============================================
 
+// A multi-series response with a missing value is never sold or cached: it
+// answers 404, which is not charged. Returns true when it answered.
+function refuseIncomplete(res, seriesIds, results) {
+  const missing = seriesIds.filter((id, i) => !isReported((results[i].observations || [])[0]));
+  if (missing.length === 0) return false;
+  res.status(404).json({ error: { code: 'NO_DATA_FOUND', message: `No current data for ${missing.join(', ')}` } });
+  return true;
+}
+
 // Economic Dashboard - GDP + CPI + Unemployment - $0.50
 app.get('/v1/composite/economic-dashboard', require402Payment('/v1/composite/economic-dashboard', getPrice('/v1/composite/economic-dashboard')), async (req, res) => {
   try {
@@ -2450,6 +2459,7 @@ app.get('/v1/composite/economic-dashboard', require402Payment('/v1/composite/eco
 
     const series = ['GDP', 'CPIAUCSL', 'UNRATE'];
     const results = await Promise.all(series.map(id => fetchFredData(id, { sort_order: 'desc', limit: 1 })));
+    if (refuseIncomplete(res, series, results)) return;
 
     const responseData = {
       dashboard: 'economic-overview',
@@ -2512,6 +2522,7 @@ app.get('/v1/composite/inflation-tracker', require402Payment('/v1/composite/infl
 
     const series = ['CPIAUCSL', 'PCEPI', 'CPILFESL'];
     const results = await Promise.all(series.map(id => fetchFredData(id, { sort_order: 'desc', limit: 1 })));
+    if (refuseIncomplete(res, series, results)) return;
 
     const responseData = {
       dashboard: 'inflation-tracker',
@@ -2574,6 +2585,7 @@ app.get('/v1/composite/labor-market', require402Payment('/v1/composite/labor-mar
 
     const series = ['UNRATE', 'ICSA', 'PAYEMS'];
     const results = await Promise.all(series.map(id => fetchFredData(id, { sort_order: 'desc', limit: 1 })));
+    if (refuseIncomplete(res, series, results)) return;
 
     const responseData = {
       dashboard: 'labor-market',
@@ -2658,6 +2670,8 @@ app.get('/v1/macro/snapshot/all', require402Payment('/v1/macro/snapshot/all', ge
           })
       )
     );
+
+    if (refuseIncomplete(res, seriesConfig.map(s => s.id), results)) return;
 
     const indicators = {};
     let snapshotDate = null;
@@ -3051,7 +3065,7 @@ const NEW_ENDPOINT_META = registerNewRoutes(app, {
 });
 
 // ============================================
-// AI ROUTES — ox-alpha powered (2026-08-22)
+// AI ROUTES (2026-08-22)
 // ============================================
 const { registerAiRoutes } = require("./ai-routes");
 const AI_ENDPOINT_META = registerAiRoutes(app, {

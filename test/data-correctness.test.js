@@ -93,3 +93,33 @@ test('forex pairs are quoted in the direction they are named', async () => {
     assert.strictEqual((await call(`/v1/forex/${path}`)).body.data.rate, rate, path);
   }
 });
+
+const BUNDLE = {
+  DGS10: obs(['2026-12-24', '5.10'], ['2026-12-23', '5.02']), DGS2: obs(['2026-12-24', '.'], ['2026-12-23', '4.85']),
+  CPIAUCSL: obs(['2026-11-01', '337.196'], ['2025-11-01', '325.063']), GDP: obs(['2026-07-01', '33067.8']), UNRATE: obs(['2026-11-01', '4.0']),
+  FEDFUNDS: obs(['2026-11-01', '3.88']), PAYEMS: obs(['2026-11-01', '159209']), M2SL: obs(['2026-11-01', '23623.4']), BOPGSTB: obs(['2026-10-01', '-120267']),
+};
+
+test('macro bundle spread uses one shared date, not each yield\'s own latest', async () => {
+  const { body } = await mount(BUNDLE)('/v1/macro/bundle');
+  const { indicators, unavailable } = body.data;
+  assert.deepStrictEqual([indicators.treasury_10y.value, indicators.treasury_10y.date], [5.1, '2026-12-24']);
+  assert.deepStrictEqual([indicators.yield_spread_10y_2y.value, indicators.yield_spread_10y_2y.date], [0.17, '2026-12-23']);
+  assert.deepStrictEqual(unavailable, []);
+});
+
+test('macro bundle names a derived figure it cannot compute, and refuses a missing series', async () => {
+  const noYear = await mount({ ...BUNDLE, CPIAUCSL: obs(['2026-10-01', '337.476'], ['2025-10-01', '.']) })('/v1/macro/bundle');
+  assert.deepStrictEqual([noYear.status, noYear.body.data.unavailable, 'cpi_yoy' in noYear.body.data.indicators], [200, ['cpi_yoy'], false]);
+  const hole = await mount({ ...BUNDLE, GDP: obs(['2026-07-01', '.']) })('/v1/macro/bundle');
+  assert.strictEqual(hole.status, 404);
+  assert.match(hole.body.error.message, /GDP/);
+});
+
+test('the AI briefing tells the model what every figure is', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'ai-routes.js'), 'utf8');
+  const paths = src.slice(src.indexOf('const BRIEFING_PATHS'), src.indexOf('];', src.indexOf('const BRIEFING_PATHS'))).match(/\/v1\/fred\/[a-z-]+/g);
+  const units = src.slice(src.indexOf('const UNITS = {'), src.indexOf('};', src.indexOf('const UNITS = {')));
+  for (const p of paths) assert.ok(units.includes(`"${p}": "`), p);
+  assert.match(units, /nominal GDP, not adjusted for inflation/);
+});

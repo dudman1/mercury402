@@ -48,10 +48,10 @@ not sent there.
 <!-- src/server.js:885-904 emitToConvex; only callers :2027-2183 (composite routes) -->
 
 **AI endpoints (/v1/ai/\*).** To answer, we send your question and the relevant data to OpenRouter, which routes
-it to the model we've configured (currently `stealth/ox-alpha`). Whether OpenRouter or that model's provider logs
+it to the model we've configured (currently `z-ai/glm-5.3-flash`). Whether OpenRouter or that model's provider logs
 or keeps prompts is not something we've confirmed, and their own terms apply. Don't put personal information in
 AI questions.
-<!-- src/ai-routes.js:2 ("free stealth model"), :7 OPENROUTER_URL, :8 AI_MODEL default "stealth/ox-alpha".
+<!-- src/ai-routes.js: :7 OPENROUTER_URL, :8 AI_MODEL default "z-ai/glm-5.3-flash".
      Provider prompt-logging/retention: UNVERIFIED. -->
 
 **Hosted MCP server (mcp.mercury402.com).** It keeps no request log or database of its own. It writes startup,

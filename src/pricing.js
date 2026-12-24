@@ -7,7 +7,7 @@
 // Keep prices at whole cents: X-Mercury-Price and /llms.txt format to 2 decimals.
 
 const PRICING = {
-  // ── AI endpoints (ox-alpha via OpenRouter) ──
+  // ── AI endpoints (via OpenRouter, billed per token) ──
   '/v1/ai/briefing':                    0.10,
   '/v1/ai/ask':                         0.15,
 

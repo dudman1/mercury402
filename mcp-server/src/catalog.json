@@ -264,11 +264,11 @@
       "path": "/v1/fred/current-account",
       "method": "GET",
       "category": "fred",
-      "description": "Current account balance, billions of USD",
+      "description": "US current account balance, quarterly, millions of USD",
       "price_usd": 0.01,
       "price_usdc_atomic": "10000",
       "params": [],
-      "fred_series_id": "BOPBCA"
+      "fred_series_id": "IEABC"
     },
     {
       "path": "/v1/fred/fed-funds-rate",
@@ -304,7 +304,7 @@
       "path": "/v1/fred/federal-deficit",
       "method": "GET",
       "category": "fred",
-      "description": "Federal surplus or deficit, billions",
+      "description": "Monthly federal surplus or deficit, millions of USD",
       "price_usd": 0.01,
       "price_usdc_atomic": "10000",
       "params": [],
@@ -314,17 +314,17 @@
       "path": "/v1/fred/gdi",
       "method": "GET",
       "category": "fred",
-      "description": "Real GDI",
+      "description": "Real gross domestic income, billions of chained 2017 dollars",
       "price_usd": 0.01,
       "price_usdc_atomic": "10000",
       "params": [],
-      "fred_series_id": "GDIC1"
+      "fred_series_id": "A261RX1Q020SBEA"
     },
     {
       "path": "/v1/fred/gdp",
       "method": "GET",
       "category": "fred",
-      "description": "Real GDP, billions of chained 2017 dollars",
+      "description": "Nominal GDP, billions of dollars, seasonally adjusted annual rate (not adjusted for inflation)",
       "price_usd": 0.01,
       "price_usdc_atomic": "10000",
       "params": [],
@@ -474,11 +474,11 @@
       "path": "/v1/fred/pce-deflator",
       "method": "GET",
       "category": "fred",
-      "description": "PCE deflator, percent change from year ago",
+      "description": "PCE price index (the PCE deflator), index 2017 = 100",
       "price_usd": 0.01,
       "price_usdc_atomic": "10000",
       "params": [],
-      "fred_series_id": "DPCERG3Q086SBEA"
+      "fred_series_id": "PCEPI"
     },
     {
       "path": "/v1/fred/personal-income",

@@ -838,8 +838,8 @@ paths:
       - x402PaymentSignature: []
   /v1/fred/current-account:
     get:
-      summary: Current account balance, billions of USD
-      description: 'Current account balance, billions of USD.
+      summary: 'US current account balance, quarterly, millions of USD'
+      description: 'US current account balance, quarterly, millions of USD.
 
 
         **Pricing:** $0.01 USDC per call (x402 on Base).
@@ -962,8 +962,8 @@ paths:
       - x402PaymentSignature: []
   /v1/fred/federal-deficit:
     get:
-      summary: Federal surplus or deficit, billions
-      description: 'Federal surplus or deficit, billions.
+      summary: 'Monthly federal surplus or deficit, millions of USD'
+      description: 'Monthly federal surplus or deficit, millions of USD.
 
 
         **Pricing:** $0.01 USDC per call (x402 on Base).
@@ -993,8 +993,8 @@ paths:
       - x402PaymentSignature: []
   /v1/fred/gdi:
     get:
-      summary: Real GDI
-      description: 'Real GDI.
+      summary: 'Real gross domestic income, billions of chained 2017 dollars'
+      description: 'Real gross domestic income, billions of chained 2017 dollars.
 
 
         **Pricing:** $0.01 USDC per call (x402 on Base).
@@ -1024,8 +1024,8 @@ paths:
       - x402PaymentSignature: []
   /v1/fred/gdp:
     get:
-      summary: Real GDP, billions of chained 2017 dollars
-      description: 'Real GDP, billions of chained 2017 dollars.
+      summary: 'Nominal GDP, billions of dollars, seasonally adjusted annual rate (not adjusted for inflation)'
+      description: 'Nominal GDP, billions of dollars, seasonally adjusted annual rate (not adjusted for inflation).
 
 
         **Pricing:** $0.01 USDC per call (x402 on Base).
@@ -1489,8 +1489,8 @@ paths:
       - x402PaymentSignature: []
   /v1/fred/pce-deflator:
     get:
-      summary: PCE deflator, percent change from year ago
-      description: 'PCE deflator, percent change from year ago.
+      summary: 'PCE price index (the PCE deflator), index 2017 = 100'
+      description: 'PCE price index (the PCE deflator), index 2017 = 100.
 
 
         **Pricing:** $0.01 USDC per call (x402 on Base).
