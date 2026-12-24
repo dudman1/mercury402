@@ -105,19 +105,20 @@ async function payment(units) {
   return Buffer.from(JSON.stringify({ x402Version: 2, accepted: { payTo: MERCHANT }, payload: { authorization, signature } })).toString('base64');
 }
 
-async function call(base, pathWithQuery, headers = {}) {
-  const res = await fetch(base + pathWithQuery, { headers });
+async function call(base, pathWithQuery, headers = {}, post) {
+  const init = post ? { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify(post) } : { headers };
+  const res = await fetch(base + pathWithQuery, init);
   const text = await res.text();
   let body = null;
   try { body = JSON.parse(text); } catch (_) { /* non-JSON */ }
   return { status: res.status, headers: res.headers, body, text };
 }
 
-const buy = async (server, route) => {
+const buy = async (server, route, post) => {
   const mark = server.mark();
-  const res = await call(server.base, route, { 'payment-signature': await payment(Math.floor(getPrice(route) * 1000000)) });
+  const res = await call(server.base, route, { 'payment-signature': await payment(Math.floor(getPrice(route) * 1000000)) }, post);
   await new Promise((r) => setTimeout(r, 150));
-  return { ...res, settled: server.count(/^SETTLED /gm, mark) };
+  return { ...res, settled: server.count(/^SETTLED /gm, mark), aiCalls: server.count(/^SANDBOX_UPSTREAM_CALL https:\/\/openrouter/gm, mark) };
 };
 
 const ROUTES = ['/v1/composite/economic-dashboard', '/v1/composite/inflation-tracker', '/v1/composite/labor-market', '/v1/macro/snapshot/all', '/v1/ai/briefing'];
@@ -142,4 +143,30 @@ test('complete data is sold, and a second buyer gets the same shape', async (t) 
     assert.deepStrictEqual(Object.keys(second.body), Object.keys(first.body), route);
     assert.deepStrictEqual(second.body.data, first.body.data, route);
   }
+});
+
+test('a cut-off AI answer is retried once, then refused, and never cached', async (t) => {
+  const cut = ['length', 'Initial claims improved to 181,000 for the'];
+  const server = await boot({ MERCURY_TEST_AI_REPLIES: JSON.stringify([cut, cut, cut, ['stop', 'Whole briefing']]) });
+  t.after(() => server.stop());
+  const refused = await buy(server, '/v1/ai/briefing');
+  assert.deepStrictEqual([refused.status, refused.settled, refused.aiCalls], [502, 0, 2], refused.text);
+  const sold = await buy(server, '/v1/ai/briefing');
+  assert.deepStrictEqual([sold.status, sold.settled, sold.aiCalls, sold.body.data?.briefing_md], [200, 1, 2, 'Whole briefing'], sold.text);
+});
+
+test('/v1/ai/ask is only charged when it answers', async (t) => {
+  const question = 'Is unemployment rising or falling?';
+  const server = await boot({ MERCURY_TEST_BLANK_FRED_IDS: 'PCEPI', MERCURY_TEST_AI_REPLIES: JSON.stringify([['stop', '**INSUFFICIENT_DATA**: no housing series'], ['stop', 'Falling.']]) });
+  t.after(() => server.stop());
+  for (const series of [[], 'x', ['/v1/fred/nope'], ['constructor'], ['/v1/fred/cpi', '/v1/fred/nope']]) {
+    const res = await buy(server, '/v1/ai/ask', { question, series });
+    assert.deepStrictEqual([series, res.status, res.settled, res.aiCalls], [series, 400, 0, 0], res.text);
+  }
+  const blank = await buy(server, '/v1/ai/ask', { question, series: ['/v1/fred/pce-deflator'] });
+  assert.deepStrictEqual([blank.status, blank.settled, blank.aiCalls], [404, 0, 0], blank.text);
+  const noAnswer = await buy(server, '/v1/ai/ask', { question });
+  assert.deepStrictEqual([noAnswer.status, noAnswer.settled, noAnswer.body.error?.message], [422, 0, 'no housing series'], noAnswer.text);
+  const answered = await buy(server, '/v1/ai/ask', { question, series: ['/v1/fred/unemployment-rate'] });
+  assert.deepStrictEqual([answered.status, answered.settled, answered.body.data?.answer_md], [200, 1, 'Falling.'], answered.text);
 });
